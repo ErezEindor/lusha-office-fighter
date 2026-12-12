@@ -4,7 +4,7 @@ const CORNER=[[XL+6,GY1-4],[XR-6,GY0+4]];
 const APRON=[[24,216],[368,106]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
- erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1},
+ erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1,set:1,hrana:'HURRICANRANA',dropk:'STANDING DROPKICK',snap:'SNAP SUPLEX',belly:'BELLY TO BELLY',ddt:'THE DROP-D DDT'},
  lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
  shahar:{hp:110,pow:4,spd:4,light:'SIDE B SUPLEX',heavy:'GRILL SLAM',whip:'SPIN THE RECORD',run:'SIDE B SPIN',fin:'THE MEDIUM RARE DROP',taunt:'DROP THE NEEDLE!',build:{at:[4,14,24,34],say:['*SCRATCH*','*SIZZLE*','*FLIP*','ORDER UP!'],sfx:'swish',c:'#ff8a3a',fx:'note'}},
  rick:{hp:120,pow:4,spd:3,light:'SPAM FILTER HEADBUTT',heavy:'THE REPLY-ALL SLAM',whip:'FORWARD TO EVERYONE',run:'OUT-OF-OFFICE DROPKICK',fin:'CC: ENTIRE COMPANY',taunt:'PER MY LAST EMAIL!',build:{at:[6,20,32],say:['REPLY...','...ALL...','SENT!'],sfx:'bell',c:'#7fd0ff',fx:'burst'}}
@@ -22,7 +22,8 @@ function sprRot(L,x,y,f,fr,flash){
 function drawF(L,x,y,f,pose,fr,flash){
  if(L.img){
   let n='idle',ox=0,oy=0,ff=f;const has=k=>L.fr[k];
-  if(pose==='walk')n=['walk1','idle','walk2','idle'][(fr>>3)&3];
+  if(L.fr[pose]&&pose!=='idle'&&pose!=='down'&&pose!=='win')n=pose;
+  else if(pose==='walk')n=['walk1','idle','walk2','idle'][(fr>>3)&3];
   else if(pose==='run')n=['walk1','walk2'][(fr>>2)&1];
   else if(pose==='jab')n='punch';
   else if(pose==='kick'){n='punch';oy=3;ox=2}
@@ -133,23 +134,38 @@ function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
 function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f*15;O.x=mid+F.f*15;O.y=F.y;clampF(F);clampF(O);
  set(F,'lock');set(O,'lock');F.vx=F.vy=O.vx=O.vy=0;F.mash=O.mash=0;G.lk={a:F,b:O,t:0,ra:.08+Math.random()*.05,rb:.08+Math.random()*.05};snd('grab')}
 function doMove(W,L,mt){
+ if(W.D.set&&(mt==='light'||mt==='heavy')){const r=L.hp/L.max;mt=r>.66?(mt==='light'?'dropk':'hrana'):r>.33?(mt==='light'?'snap':'belly'):'ddt'}
  const nm=W.D[mt];
  if(mt==='whip'){const dir=L.x>W.x?1:-1;set(W,'idle');set(L,'whipped');L.vx=dir*3.4;L.vy=0;L.rb=0;L.f=dir;ban(nm,50);snd('swish');return}
  if(mt==='fin'){W.meter=0;W.full=0}
- set(W,'mv',{light:56,heavy:50,fin:W.D.bass?76:W.D.splash?134:124}[mt]);W.mt=mt;W.vx=W.vy=0;
- set(L,'lifted');L.z=0;L.y=W.y+.5;
+ set(W,'mv',{light:56,heavy:50,hrana:48,dropk:40,snap:48,belly:52,ddt:72,fin:W.D.bass?104:W.D.splash?134:124}[mt]);W.mt=mt;W.vx=W.vy=0;
+ set(L,W.D.set&&mt!=='fin'?'held':'lifted');L.z=0;L.y=W.y+.5;
  ban(nm+'!',mt==='fin'?110:60,mt==='fin');snd(mt==='fin'?'cheer':'grab');if(mt==='fin')G.hype=160;
 }
 function moveUpd(W,L){
  const t=W.t,f=W.f,fin=W.mt==='fin',bass=fin&&W.D.bass;
  const impact=(d,x,big)=>{L.x=x;L.y=W.y+.5;L.z=0;clampF(L);dmg(W,L,d);L.flash=4;set(L,'down',downDur(L));G.shake=big?8:5;G.hs=big?10:6;snd('slam');if(big)snd('big');burst(L.x,L.y-8,'#fff',big?26:14);dust(L.x,L.y);G.hype=Math.max(G.hype,big?160:80);pop(word(),L.x,L.y-70)};
  let s=0;W.pose='lift';
- if(bass){L.z=0;L.y=W.y+.5;
-  if(t<40){W.pose=(t>>3)&1?'taunt':'idle';L.st='held';L.dizzy=1;L.flash=0;L.x=W.x+f*42+Math.sin(t*.25)*3;if(t%8===0){snd('bass');note(W.x,W.y-96);G.shake=1;G.hype=Math.max(G.hype,60+t*2)}if(t===24)pop('DROP THE BASS...',W.x,W.y-112,YL)}
-  else if(t<48){W.pose='walk';L.st='held';L.dizzy=1;L.x=W.x+f*42}
-  else if(t===48){W.pose='kick';L.dizzy=0;L.flash=6;impact(35,W.x+f*64,true);G.hs=22;G.shake=12;burst(W.x+f*30,W.y-70,MG,30);note(W.x+f*30,W.y-90);pop('BASS DROP!',W.x,W.y-120,MG)}
-  else W.pose=t<62?'kick':'win';
-  if(t>=W.dur){set(W,'idle');W.pose=null}return}
+ const end=()=>{if(t>=W.dur){set(W,'idle');W.pose=null;W.z=0}};
+ const hold=(dx,dz)=>{L.st='held';L.x=W.x+f*dx;L.y=W.y+.5;L.z=dz||0};
+ const arc=(a,x0,x1,h)=>{L.st='lifted';L.x=W.x+f*(x0+(x1-x0)*a);L.y=W.y+.5;L.z=Math.sin(a*Math.PI)*h+(1-a)*8};
+ switch(W.mt){
+  case'hrana':if(t<10){W.pose='hrana1';W.z=t*5;hold(30)}else if(t<26){const a=(t-10)/16;W.pose='hrana2';W.z=50*(1-a);arc(a,30,54,36)}else if(t===26){W.z=0;impact(13,W.x+f*56)}else W.pose=t<36?'hrana2':'idle';end();return;
+  case'dropk':if(t<8){W.pose='sdkick';W.z=t*3;hold(36)}else if(t===8){L.st='idle';hit(W,L,11,'down')}else if(t<18){W.pose='sdkick';W.z=Math.max(0,24-(t-8)*3)}else{W.z=0;W.pose=t<30?'down':'idle'}end();return;
+  case'snap':if(t<12){W.pose='sgrip';hold(24)}else if(t<26){const a=(t-12)/14;W.pose='sfall';arc(a,24,-34,46)}else if(t===26)impact(15,W.x-f*38);else W.pose=t<38?'down':'idle';end();return;
+  case'belly':if(t<14){W.pose='blift';hold(18,t*2)}else if(t<28){const a=(t-14)/14;W.pose='bthrow';W.z=Math.sin(a*Math.PI)*10;arc(a,18,-42,60)}else if(t===28){W.z=0;impact(17,W.x-f*46)}else W.pose=t<40?'down':'idle';end();return;
+  case'ddt':if(t<26){W.pose='signal';hold(30);L.dizzy=1;L.x+=Math.sin(t*.25)*3;if(t===4){pop('DROP IT!',W.x,W.y-122,YL);snd('cheer');G.hype=Math.max(G.hype,100)}}else if(t<36){W.pose='ddtset';L.dizzy=0;hold(22)}else if(t<40){W.pose='ddtdrop';hold(26)}else if(t===40){impact(23,W.x+f*30);G.shake=7}else W.pose=t<58?'ddtdrop':'idle';end();return;
+ }
+ if(bass){
+  if(t<12){W.pose='sgrip';hold(24)}
+  else if(t===12){W.pose='sgrip';impact(4,W.x+f*42);L.dur=999;pop('ON THE MAT...',W.x,W.y-112,YL)}
+  else if(t<60){L.t=0;W.pose=(t>>3)&1?'windup':'idle';if(t%8===0){snd('bass');note(W.x,W.y-96);G.shake=1;G.hype=Math.max(G.hype,60+t*2)}
+   if(t===36)pop('DROP THE BASS...',W.x,W.y-118,YL);
+   if(t>=40){L.st='held';L.dizzy=1;L.flash=0;L.z=0;L.y=W.y+.5;L.x=W.x+f*44+Math.sin(t*.25)*3;if(t===40)pop('...HE GETS UP',L.x,L.y-110)}}
+  else if(t<68){W.pose='windup';L.st='held';L.dizzy=1;L.x=W.x+f*44}
+  else if(t===68){W.pose='superkick';L.dizzy=0;L.flash=6;impact(35,W.x+f*66,true);G.hs=22;G.shake=12;burst(W.x+f*34,W.y-80,MG,30);note(W.x+f*34,W.y-90);pop('BASS DROP!',W.x,W.y-124,MG)}
+  else W.pose=t<84?'superkick':'win';
+  end();return}
  if(fin&&W.D.splash){
   if(t<14){W.pose='lift';L.st='lifted';L.x=W.x+f*20;L.z=t*5}
   else if(t===14){impact(6,W.x+f*34,false);L.dur=999;W.cx=W.x<(XL+XR)/2?XL+8:XR-8;W.cy=W.y<(GY0+GY1)/2?GY0+4:GY1-4;W.sx=W.x;W.sy=W.y;pop('TO THE TOP ROPE!',W.x,W.y-112,YL)}
@@ -272,7 +288,7 @@ function stepFight(){
  // referee
  const R0=G.ref;let tx,ty;
  if(G.pin){tx=G.pin.b.x+(G.pin.b.x<192?40:-40);ty=G.pin.b.y-6}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
- const dd=Math.hypot(tx-R0.x,ty-R0.y);if(dd>2){R0.x+=(tx-R0.x)/dd*1.6;R0.y+=(ty-R0.y)/dd*1.2;R0.pose='walk'}else R0.pose=G.pin?((G.cnt&&G.cnt.t>26)?'jab':'idle'):'idle';
+ const dd=Math.hypot(tx-R0.x,ty-R0.y);if(dd>2){R0.x+=(tx-R0.x)/dd*1.6;R0.y+=(ty-R0.y)/dd*1.2;R0.pose='walk'}else R0.pose=G.pin?((G.cnt&&G.cnt.t>26)?'countslap':'countup'):G.over?(G.over.t<70?'over':'point'):'idle';
  R0.f=((A2.x+B2.x)/2)>R0.x?1:-1;
  if(live){G.time--;if(G.time<=0){const w=A2.hp>=B2.hp?0:1;win(w);G.ban={s:'TIME!',t:120,big:true}}}
  if(G.over){G.over.t++;if(G.over.t===60){for(const F of G.T[G.over.team].f)set(F,'win')}if(G.over.t>=240){G.scene='over';G.oT=0}}
@@ -317,7 +333,7 @@ function drawFight(){
  if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,24,W,30,SX,24-bb+SY,W,30)}
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win')drawFighter(P1);
  const ents=[legal(0),legal(1)].map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
- ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawSpr(g,LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
+ ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}else R(p.x,p.y,2,2,p.c)}
  frontRopes();

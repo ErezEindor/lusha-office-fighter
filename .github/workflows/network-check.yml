@@ -19,4 +19,4 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Page makes no outside requests
-        run: node tools/check-network.js index.html
+        run: node tools/check-network.js index.html arena-preview.html

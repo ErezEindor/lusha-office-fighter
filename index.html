@@ -270,7 +270,71 @@ function startMatch(){
  const[A,B]=[legal(0),legal(1)];A.x=120;A.y=170;A.f=1;B.x=260;B.y=140;B.f=-1;
  for(const i of[0,1]){const P=partner(i);set(P,'apron');P.x=APRON[i][0];P.y=APRON[i][1];P.f=i?-1:1}
  G.fx=[];G.pops=[];G.lk=G.pin=G.over=G.ban=null;G.intro=130;G.time=300*60;G.msg=TEAMN[0]+' VS';G.msgT=70;G.scene='fight';G.pause=false;
+ startEnt();
 }
+/* ---------- ring entrances ---------- */
+const ENT={
+ shahar:{nick:'"MEDIUM RARE"',line:'SPINS VINYL. GRILLS STEAK.',c:'#ff8a3a',fx:'vinyl',sfx:'swish'},
+ rick:{nick:'"REPLY-ALL" RICK',line:'PER MY LAST EMAIL...',c:'#7fd0ff',fx:'mail',sfx:'bell'},
+ lahav:{nick:'THE TAHINI TITAN',line:'FUELED BY SESAME.',c:'#e8c070',fx:'sesame',sfx:'cheer'},
+ erez:{nick:'THE FUNK ENGINEER',line:'SLAPS BASS. SHIPS CODE.',c:MG,fx:'note',sfx:'bass'},
+ ref:{nick:'THE CEO',line:"6'3\" OF FINAL DECISIONS.",c:'#fff',fx:'flash',sfx:'bell'}
+};
+function startEnt(){
+ const T0=G.T[0],T1=G.T[1];
+ G.ent={i:0,t:0};
+ G.ent.list=[[T1.f[0],'INTRODUCING, FROM '+TEAMN[1]],[T1.f[1],'AND HIS TAG PARTNER'],[T0.f[1],'AND FROM '+TEAMN[0]],[T0.f[0],'AND HIS TAG PARTNER'],[null,'AND YOUR REFEREE']];
+ for(const[F]of G.ent.list)if(F){F.ex=F.x;F.ey=F.y;F.ef=F.f;F.in=0}
+ G.ref.ex=196;G.ref.ey=120;G.ref.in=0;G.scene='ent';G.fx=[];G.pops=[];
+}
+function stepEnt(skip){
+ const E=G.ent;if(G.shake>0)G.shake--;
+ if(skip){for(const[F]of E.list){const o=F||G.ref;o.in=1;o.x=o.ex;o.y=o.ey;if(F)F.f=F.ef}G.scene='fight';G.msg=TEAMN[0]+' VS';G.msgT=70;G.intro=130;return}
+ const[F,ann]=E.list[E.i],o=F||G.ref,key=F?F.k:'ref',D=ENT[key],t=E.t;
+ if(t===0){o.side=o.ex<192?-1:1;o.x=o.ex<192?-30:W+30;o.y=152;o.in=0.5;snd(D.sfx)}
+ if(t<50){const a=t/50;o.x=(o.side<0?-30:W+30)+(192-(o.side<0?-30:W+30))*a;o.y=152;o.pose='walk';if(F)F.f=-o.side}
+ else if(t<120){o.pose=F?((t>>4)&1?'taunt':'win'):(t<85?'over':'point');if(t===50){G.hype=160;G.shake=3}
+  if(t%6===0)entFx(D,o);if(t%16===0)snd(D.sfx);if(key==='lahav'){const i=[60,76,92].indexOf(t);if(i>=0)G.pops.push({s:['TA-','HI-','NI!!'][i],x:192+(i-1)*40,y:96,l:40,c:D.c})}}
+ else if(t<160){const a=(t-120)/40;o.x=192+(o.ex-192)*a;o.y=152+(o.ey-152)*a;o.pose='walk';if(F)F.f=o.ex>192?1:-1}
+ else{o.x=o.ex;o.y=o.ey;o.in=1;o.pose='idle';if(F)F.f=F.ef;E.i++;E.t=0;if(E.i>=E.list.length){G.ref.x=G.ref.ex;G.ref.y=G.ref.ey;G.scene='fight';G.msg=TEAMN[0]+' VS';G.msgT=70;G.intro=130}return}
+ E.t++;
+}
+function entFx(D,o){
+ const x=o.x+(Math.random()*60-30),y=o.y-110-Math.random()*20;
+ if(D.fx==='note'){note(o.x+(Math.random()*50-25),o.y-100);burst(o.x,o.y-60,D.c,3)}
+ else if(D.fx==='sesame')for(let i=0;i<4;i++)G.fx.push({x:192+(Math.random()*240-120),y:20,vx:Math.random()*.6-.3,vy:.8+Math.random(),l:90,c:Math.random()<.5?'#f4e2b0':'#e8c070'});
+ else if(D.fx==='vinyl')G.fx.push({x,y,vx:(Math.random()*2-1)*1.4,vy:-1,l:50,c:'#111',disc:1,gr:.04});
+ else if(D.fx==='mail')G.fx.push({x,y,vx:(Math.random()*2-1)*1.2,vy:-.8,l:50,c:'#fff',mail:1,gr:.03});
+ else burst(o.x,o.y-90,'#fff',6);
+}
+function drawEnt(){
+ SX=SY=0;if(G.shake>0){SX=(Math.random()*2-1)*G.shake|0;SY=(Math.random()*2-1)*G.shake|0}
+ g.drawImage(BGR,SX,SY);if(G.hype>0){G.hype--;const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,24,W,30,SX,24-bb+SY,W,30)}
+ const E=G.ent,[CF]=E.list[Math.min(E.i,E.list.length-1)],cur=CF||G.ref,D=ENT[CF?CF.k:'ref'];
+ g.globalAlpha=.55;R(-8,-8,W+16,H+16,'#05040c');g.globalAlpha=1;
+ // spotlight cone
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.16+((G.fr>>3)&1)*.03;g.fillStyle=D.c==='#fff'?'#fff8d0':D.c;
+ g.beginPath();g.moveTo(cur.x-10+SX,0);g.lineTo(cur.x+10+SX,0);g.lineTo(cur.x+38+SX,cur.y+4+SY);g.lineTo(cur.x-38+SX,cur.y+4+SY);g.closePath();g.fill();
+ g.globalAlpha=.25;g.beginPath();g.ellipse(cur.x+SX,cur.y+SY,40,9,0,0,Math.PI*2);g.fill();g.restore();
+ const ents=[];
+ for(const[F]of E.list){const o=F||G.ref;if(!o.in)continue;
+  ents.push({y:o.y,d:()=>{shadow(o.x,o.y,F?undefined:24);drawF(F?F.L:LOOKS.ref,o.x+SX,o.y+SY,F?F.f:G.ref.f,o.in===1?'idle':o.pose,G.fr+(F?F.team*13:0),false)}})}
+ ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
+ for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}
+  else if(p.disc){R(p.x-4,p.y-4,9,9,'#111');R(p.x-5,p.y-2,11,5,'#111');R(p.x-1,p.y-1,3,3,'#ff8a3a');R(p.x+((G.fr>>2)&1?2:-3),p.y-3,1,1,'#555')}
+  else if(p.mail){R(p.x-4,p.y-3,9,6,'#fff');R(p.x-4,p.y-3,9,1,'#9ab');R(p.x-1,p.y-1,3,1,'#9ab')}
+  else R(p.x,p.y,2,2,p.c)}
+ frontRopes();
+ for(const p of G.pops)otxt(p.s,p.x,p.y,8,p.c,'center');
+ SX=SY=0;
+ if(E.i<E.list.length){const[F,ann]=E.list[E.i],t=E.t;
+  otxt(ann,192,30,8,'#fff','center');
+  if(t>=40){const k=Math.min(1,(t-40)/12),y=H-58+Math.round((1-k)*60);
+   g.globalAlpha=.85;R(0,y,W,46,'#0a0818');g.globalAlpha=1;R(0,y,W,2,D.c);R(0,y+44,W,2,D.c);
+   otxt(F?F.k.toUpperCase():'YONI',192,y+8,16,D.c,'center');otxt(D.nick,192,y+26,8,'#fff','center');otxt(D.line,192,y+36,8,'#9aa','center')}}
+ if((G.fr>>5)&1)otxt('PRESS ENTER TO SKIP',376,6,8,'#777','right');
+}
+
 
 /* ---------- input ---------- */
 const MAP1={left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],s:['KeyF'],g:['KeyG'],r:['KeyH'],t:['KeyR']};
@@ -506,6 +570,7 @@ function step(){
  G.fr++;Mp=M;M=readCtrl(MERGE);M.ok=isDown('Enter')||isDown('Space')||M.s;M.esc=isDown('Escape');
  const e=k=>M[k]&&!Mp[k];
  if(G.scene==='title'){if(e('up')||e('down')){G.menu^=1;snd('sel')}if(e('ok')){G.mode=G.menu+1;startMatch();snd('sel')}}
+ else if(G.scene==='ent')stepEnt(e('ok')||e('esc'));
  else if(G.scene==='fight'){if(e('esc'))G.pause=!G.pause;if(!G.pause)stepFight()}
  else if(G.scene==='over'){G.oT++;if(G.oT>50&&e('ok'))startMatch();if(e('esc'))G.scene='title'}
  tickFx();
@@ -584,7 +649,7 @@ function drawOver(){
  if(G.oT>50&&(G.fr>>4)&1)otxt('ENTER: REMATCH · ESC: MENU',192,196,8,'#fff','center');
 }
 function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
- if(G.scene==='title')drawTitle();else if(G.scene==='fight')drawFight();else drawOver()}
+ if(G.scene==='title')drawTitle();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else drawOver()}
 
 let acc=0,last=performance.now(),BGR=null;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}

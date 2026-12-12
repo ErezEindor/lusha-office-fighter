@@ -417,7 +417,7 @@ function doMove(W,L,mt){
  if(mt==='whip'){const dir=L.x>W.x?1:-1;set(W,'idle');set(L,'whipped');L.vx=dir*3.4;L.vy=0;L.rb=0;L.f=dir;ban(nm,50);snd('swish');return}
  if(mt==='fin'){W.meter=0;W.full=0}
  set(W,'mv',{light:56,heavy:50,hrana:48,dropk:40,snap:48,belly:52,ddt:72,fin:W.D.bass?104:W.D.splash?134:124}[mt]);W.mt=mt;W.vx=W.vy=0;
- set(L,W.D.set&&mt!=='fin'?'held':'lifted');L.z=0;L.y=W.y+.5;
+ set(L,W.D.set&&mt!=='fin'?'held':'lifted');L.z=0;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
  ban(nm+'!',mt==='fin'?110:60,mt==='fin');snd(mt==='fin'?'cheer':'grab');if(mt==='fin')G.hype=160;
 }
 function moveUpd(W,L){
@@ -471,7 +471,7 @@ function holdUpd(F,O){
  if(pr('t')&&F.meter>=100)mt='fin';else if(pr('s'))mt=fw?'heavy':bk?'whip':'light';else if(F.t>=F.dur)mt='light';
  if(mt)doMove(F,O,mt);
 }
-function pinStart(F,O){set(F,'pin');set(O,'pinned');F.x=O.x+O.f*4;F.y=O.y+1;F.f=O.f;F.vx=F.vy=0;
+function pinStart(F,O){set(F,'pin');set(O,'pinned');clampF(O);F.x=O.x+O.f*4;F.y=O.y+1;F.f=O.f;F.vx=F.vy=0;O.vx=O.vy=0;const cl=clampF(F);if(cl&&cl.x){F.x=O.x-O.f*4;clampF(F)}
  G.pin={a:F,b:O,t:0,n:0,m:0,need:Math.ceil(Math.max(4,4+(100-O.hp)/8)),rate:.07+Math.random()*.05};snd('grab');pop('PIN!',O.x,O.y-50,YL)}
 function lockStep(){const L=G.lk;L.t++;
  for(const[X,rt]of[[L.a,L.ra],[L.b,L.rb]]){if(G.T[X.team].human){if(X.c.g&&!X.pc.g)X.mash++}else if(Math.random()<rt)X.mash++}
@@ -491,7 +491,7 @@ function upd(F,O){
  if(F.st==='fall'||F.st==='dropkick'){F.vz-=.32;F.z+=F.vz;F.x+=F.vx;F.y+=F.vy;
   if(F.st==='dropkick'&&F.t>=3&&F.t<=20)att(F,O,30,10,'down');
   if(F.z<=0){F.z=0;F.vz=0;land(F)}clampF(F);return}
- if(FROZEN.has(F.st)){if(F.st==='mv')moveUpd(F,O);if(F.st==='hold')holdUpd(F,O);return}
+ if(FROZEN.has(F.st)){if(F.st==='mv'){moveUpd(F,O);clampF(F);clampF(O)}if(F.st==='hold')holdUpd(F,O);return}
  F.x+=F.vx;F.y+=F.vy;const r=clampF(F);
  const dx=O.x-F.x,ad=Math.abs(dx),ady=Math.abs(O.y-F.y),ds=O.st==='down';
  switch(F.st){

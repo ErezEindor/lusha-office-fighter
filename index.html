@@ -213,7 +213,7 @@ const APRON=[[24,216],[368,106]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
  erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1},
- lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'SESAME STREET SLAM',taunt:'TAHINI TIME!',build:{at:[4,16,28],say:['TA-','HI-','NI!!'],sfx:'cheer',c:'#e8c070',fx:'burst'}},
+ lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
  shahar:{hp:110,pow:4,spd:4,light:'SIDE B SUPLEX',heavy:'GRILL SLAM',whip:'SPIN THE RECORD',run:'SIDE B SPIN',fin:'THE MEDIUM RARE DROP',taunt:'DROP THE NEEDLE!',build:{at:[4,14,24,34],say:['*SCRATCH*','*SIZZLE*','*FLIP*','ORDER UP!'],sfx:'swish',c:'#ff8a3a',fx:'note'}},
  rick:{hp:120,pow:4,spd:3,light:'SPAM FILTER HEADBUTT',heavy:'THE REPLY-ALL SLAM',whip:'FORWARD TO EVERYONE',run:'OUT-OF-OFFICE DROPKICK',fin:'CC: ENTIRE COMPANY',taunt:'PER MY LAST EMAIL!',build:{at:[6,20,32],say:['REPLY...','...ALL...','SENT!'],sfx:'bell',c:'#7fd0ff',fx:'burst'}}
 };
@@ -345,7 +345,7 @@ function doMove(W,L,mt){
  const nm=W.D[mt];
  if(mt==='whip'){const dir=L.x>W.x?1:-1;set(W,'idle');set(L,'whipped');L.vx=dir*3.4;L.vy=0;L.rb=0;L.f=dir;ban(nm,50);snd('swish');return}
  if(mt==='fin'){W.meter=0;W.full=0}
- set(W,'mv',{light:56,heavy:50,fin:W.D.bass?76:124}[mt]);W.mt=mt;W.vx=W.vy=0;
+ set(W,'mv',{light:56,heavy:50,fin:W.D.bass?76:W.D.splash?134:124}[mt]);W.mt=mt;W.vx=W.vy=0;
  set(L,'lifted');L.z=0;L.y=W.y+.5;
  ban(nm+'!',mt==='fin'?110:60,mt==='fin');snd(mt==='fin'?'cheer':'grab');if(mt==='fin')G.hype=160;
 }
@@ -359,6 +359,16 @@ function moveUpd(W,L){
   else if(t===48){W.pose='kick';L.dizzy=0;L.flash=6;impact(35,W.x+f*64,true);G.hs=22;G.shake=12;burst(W.x+f*30,W.y-70,MG,30);note(W.x+f*30,W.y-90);pop('BASS DROP!',W.x,W.y-120,MG)}
   else W.pose=t<62?'kick':'win';
   if(t>=W.dur){set(W,'idle');W.pose=null}return}
+ if(fin&&W.D.splash){
+  if(t<14){W.pose='lift';L.st='lifted';L.x=W.x+f*20;L.z=t*5}
+  else if(t===14){impact(6,W.x+f*34,false);L.dur=999;W.cx=W.x<(XL+XR)/2?XL+8:XR-8;W.cy=W.y<(GY0+GY1)/2?GY0+4:GY1-4;W.sx=W.x;W.sy=W.y;pop('TO THE TOP ROPE!',W.x,W.y-112,YL)}
+  else if(t<44){L.t=0;const a=(t-14)/30;W.x=W.sx+(W.cx-W.sx)*a;W.y=W.sy+(W.cy-W.sy)*a;W.pose='run';W.f=W.cx>W.sx?1:-1}
+  else if(t<58){L.t=0;W.z=(t-44)*3;W.pose='idle';W.f=L.x>W.x?1:-1}
+  else if(t<90){L.t=0;W.z=42;W.f=L.x>W.x?1:-1;W.pose=(t>>3)&1?'taunt':'idle';const i=[62,72,82].indexOf(t);if(i>=0){pop(['TA-','HI-','NI!!'][i],W.x+W.f*40,W.y-130-i*6,'#e8c070');snd('cheer');G.shake=1;G.hype=Math.max(G.hype,90+i*30);burst(W.x,W.y-130,'#e8c070',8)}if(t===89){W.sx=W.x;W.sy=W.y;snd('swish')}}
+  else if(t<112){L.t=0;const a=(t-90)/22;W.x=W.sx+(L.x-W.sx)*a;W.y=W.sy+(L.y-W.sy)*a;W.z=42*(1-a)+Math.sin(a*Math.PI)*56;W.pose='dropkick'}
+  else if(t===112){W.x=L.x;W.y=L.y-.5;W.z=0;W.pose='down';impact(35,L.x,true);G.hs=18;burst(L.x,L.y-20,'#e8c070',30);pop('TAHINI SPLASH!',L.x,L.y-120,'#e8c070')}
+  else W.pose=t<126?'down':'idle';
+  if(t>=W.dur){set(W,'idle');W.pose=null;W.z=0}return}
  if(fin){s=40;if(t<40){const B=W.D.build;W.pose=(t>>3)&1?'taunt':'idle';L.st='held';L.dizzy=1;L.flash=0;L.x=W.x+f*42+Math.sin(t*.25)*3;L.z=0;L.y=W.y+.5;
   const i=B.at.indexOf(t);if(i>=0){pop(B.say[i],W.x,W.y-112-i*4,B.c);snd(B.sfx);G.shake=1;G.hype=Math.max(G.hype,80+i*30);if(B.fx==='note')note(W.x,W.y-96);else burst(W.x,W.y-90,B.c,8)}}
   if(t===40){L.st='lifted';L.dizzy=0;snd('big')}}

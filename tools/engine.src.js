@@ -383,5 +383,3 @@ function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step
 function start(){if(BGR)return;if(!ARENA.complete){ARENA.onload=start;return}BGR=mkRing();requestAnimationFrame(loop)}
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start,start);
 window.__G=G;
-
-}

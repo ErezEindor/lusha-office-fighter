@@ -34,6 +34,7 @@ function drawF(L,x,y,f,pose,fr,flash){
   else if(pose==='walk')n=['walk1','idle','walk2','idle'][(fr>>3)&3];
   else if(pose==='run')n=has('run1')?['run1','run2'][(fr>>2)&1]:['walk1','walk2'][(fr>>2)&1];
   else if(pose==='jab')n='punch';
+  else if(pose==='apron'&&has('apronwait'))n='apronwait';
   else if(pose==='apron'||pose==='climb')n='grab';
   else if(pose==='perch')n=has('taunt')?'taunt':'win';
   else if(pose==='elbowdrop')n='thrown';
@@ -460,7 +461,7 @@ function fpose(F){
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
   case'twhiff':case'hold':return F.dizzy?'hit':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
-  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':return F.L.fr&&F.L.fr.heldflat?'heldflat':'thrown';case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
+  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':return F.L.fr&&F.L.fr.heldflat?'heldflat':'thrown';case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.

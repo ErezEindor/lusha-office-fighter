@@ -101,7 +101,7 @@ function entFx(D,o){
 }
 function drawEnt(){
  SX=SY=0;if(G.shake>0){SX=(Math.random()*2-1)*G.shake|0;SY=(Math.random()*2-1)*G.shake|0}
- g.drawImage(BGR,SX,SY);if(G.hype>0){G.hype--;const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,24,W,30,SX,24-bb+SY,W,30)}
+ g.drawImage(BGR,SX,SY);if(G.hype>0){G.hype--;const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
  const E=G.ent,[CF]=E.list[Math.min(E.i,E.list.length-1)],cur=CF||G.ref,D=ENT[CF?CF.k:'ref'];
  g.globalAlpha=.55;R(-8,-8,W+16,H+16,'#05040c');g.globalAlpha=1;
  // spotlight cone
@@ -370,10 +370,9 @@ function step(){
 
 /* ---------- draw ---------- */
 function frontRopes(){
+ // front ropes and corner posts are art layers drawn over the fighters; the ropes shake on a rope bounce
  const w=G.rope>0?((G.rope>>1)&1?1:-1):0;
- for(const[y,col]of[[194,'#e8233f'],[206,'#f4f4f4'],[218,'#2160d8']]){R(0,y+w,W,4,col);R(0,y+w,W,1,sh(col,.35));R(0,y+3+w,W,1,sh(col,-.4))}
- for(const x of[2,372]){R(x,176,10,48,'#1d3fae');R(x,176,3,48,'#4f77e8');R(x+8,176,2,48,'#122a78');
-  for(const[y,col]of[[192,'#e8233f'],[204,'#f4f4f4'],[216,'#2160d8']]){R(x-3,y,16,8,col);R(x-3,y,16,2,sh(col,.3));R(x-3,y+6,16,2,sh(col,-.35))}}
+ g.drawImage(RROPE,SX,SY+w);g.drawImage(RPOST,SX,SY);
 }
 function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlpha=1}
 function fpose(F){
@@ -395,7 +394,7 @@ function slotHud(x,F,lc,isLegal,label){
 function drawFight(){
  SX=SY=0;if(G.shake>0){SX=(Math.random()*2-1)*G.shake|0;SY=(Math.random()*2-1)*G.shake|0}
  g.drawImage(BGR,SX,SY);
- if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,24,W,30,SX,24-bb+SY,W,30)}
+ if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win')drawFighter(P1);
  const ents=[legal(0),legal(1)].map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
@@ -445,6 +444,6 @@ function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,
 
 let acc=0,last=performance.now(),BGR=null;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
-function start(){if(BGR)return;if(!ARENA.complete){ARENA.onload=start;return}BGR=mkRing();requestAnimationFrame(loop)}
+function start(){if(BGR)return;const im=[ARENA,RROPE,RPOST].find(i=>!i.complete);if(im){im.onload=start;return}BGR=mkRing();requestAnimationFrame(loop)}
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start,start);
 window.__G=G;

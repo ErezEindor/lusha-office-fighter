@@ -32,7 +32,7 @@ const MAXSEEN = {};
 // ring floor, mirrors the engine constants
 const XL = 34, XR = 350, GY0 = 112, GY1 = 198;
 // longest legit time (frames) a legal fighter may spend in one state
-const LIMIT = { climb: 30, perch: 80, dive: 30, lock: 90, hold: 90, held: 200, lifted: 200, mv: 200, pin: 200, pinned: 200, down: 400, fall: 150, dropkick: 150, whipped: 200, run: 260, hit: 150, twhiff: 30, taunt: 60, jab: 40, kick: 40, stomp: 40 };
+const LIMIT = { stepin: 30, climb: 30, perch: 80, dive: 30, lock: 90, hold: 90, held: 200, lifted: 200, mv: 200, pin: 200, pinned: 200, down: 400, fall: 150, dropkick: 150, whipped: 200, run: 260, hit: 150, twhiff: 30, taunt: 60, jab: 40, kick: 40, stomp: 40 };
 const MATCH_MAX = 330 * 60;   // 5:00 clock + intro + result banner, with slack
 
 /* ---------- build the script to run ---------- */
@@ -115,9 +115,10 @@ function runMatch(seed) {
     if (G.over) continue;                               // win poses and the loser staying down are fine
     for (const i of [0, 1]) {
       const T = G.T[i], F = T.f[T.legal], P = T.f[1 - T.legal];
-      if (P.st !== 'apron') return fail(fr, `partner ${P.k} is not on the apron (st=${P.st})`);
+      if (P.st !== 'apron' && P.st !== 'stepout') return fail(fr, `partner ${P.k} is not on the apron (st=${P.st})`);
       // ring floor; corner climbs (Lahav's splash, top-rope moves) stay inside these bounds, height is z
       if (F.st === 'apron') return fail(fr, `legal fighter ${F.k} is on the apron`);
+      if (F.st === 'stepin') continue;                    // ducking through the ropes from the apron after a tag
       if (F.x < XL - 0.01 || F.x > XR + 0.01 || F.y < GY0 - 0.01 || F.y > GY1 + 0.01) return fail(fr, `${F.k} outside the ring floor`);
       // time in one state
       const prev = inState.get(F);

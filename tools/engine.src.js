@@ -70,7 +70,7 @@ function startMatch(){
 /* ---------- ring entrances ---------- */
 const ENT={
  shahar:{nick:'"MEDIUM RARE"',line:'SPINS VINYL. GRILLS STEAK.',c:'#ff8a3a',fx:'vinyl',sfx:'swish'},
- yair:{nick:'"YOKO" BREGMAN',line:'ONE MORE SONG. ONE MORE SLAM.',c:'#ffb347',fx:'note',sfx:'cheer'},
+ yair:{nick:'"YOKO"',line:'ONE MORE SONG. ONE MORE SLAM.',c:'#ffb347',fx:'note',sfx:'cheer'},
  rick:{nick:'"REPLY-ALL" RICK',line:'PER MY LAST EMAIL...',c:'#7fd0ff',fx:'mail',sfx:'bell'},
  lahav:{nick:'THE TAHINI TITAN',line:'FUELED BY SESAME.',c:'#e8c070',fx:'sesame',sfx:'cheer'},
  erez:{nick:'THE FUNK ENGINEER',line:'SLAPS BASS. SHIPS CODE.',c:MG,fx:'note',sfx:'bass'},
@@ -127,7 +127,7 @@ function drawEnt(){
   otxt(ann,192,30,8,'#fff','center');
   if(t>=40){const k=Math.min(1,(t-40)/12),y=H-58+Math.round((1-k)*60);
    g.globalAlpha=.85;R(0,y,W,46,'#0a0818');g.globalAlpha=1;R(0,y,W,2,D.c);R(0,y+44,W,2,D.c);
-   otxt(F?F.k.toUpperCase():'YONI',192,y+8,16,D.c,'center');otxt(D.nick,192,y+26,8,'#fff','center');otxt(D.line,192,y+36,8,'#9aa','center')}}
+   otxt(F?(F.L.name+(F.L.last?' '+F.L.last:'')):'YONI',192,y+8,16,D.c,'center');otxt(D.nick,192,y+26,8,'#fff','center');otxt(D.line,192,y+36,8,'#9aa','center')}}
  if((G.fr>>5)&1)otxt('PRESS ENTER TO SKIP',376,6,8,'#777','right');
 }
 

@@ -361,7 +361,8 @@ function tickFx(){for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=p.gr||0;p.l--}G
 function step(){
  G.fr++;Mp=M;M=readCtrl(MERGE);M.ok=isDown('Enter')||isDown('Space')||M.s;M.esc=isDown('Escape');
  const e=k=>M[k]&&!Mp[k];
- if(G.scene==='title'){if(e('up')||e('down')){G.menu^=1;snd('sel')}if(e('ok')){G.mode=G.menu+1;startMatch();snd('sel')}}
+ if(G.scene==='title'){if(e('up')||e('down')){G.menu=(G.menu+(e('down')?1:2))%3;snd('sel')}if(e('ok')){snd('sel');if(G.menu===2)G.scene='how';else{G.mode=G.menu+1;startMatch()}}}
+ else if(G.scene==='how'){if(e('ok')||e('esc')){G.scene='title';snd('sel')}}
  else if(G.scene==='ent')stepEnt(e('ok')||e('esc'));
  else if(G.scene==='fight'){if(e('esc'))G.pause=!G.pause;if(!G.pause)stepFight()}
  else if(G.scene==='over'){G.oT++;if(G.oT>50&&e('ok'))startMatch();if(e('esc'))G.scene='title'}
@@ -413,15 +414,20 @@ function drawFight(){
  if(G.msgT>0)otxt(G.msg,192,70,16,YL,'center');
  if(G.ban){const c=G.ban.big?((G.fr>>2)&1?YL:RD):'#fff';otxt(G.ban.s,192,40,G.ban.s.length>22?8:16,c,'center')}
  if(G.cnt)otxt(String(G.cnt.n),192,56,24,YL,'center');
- // hints for humans
- const A=legal(0),B=legal(1);let hint='';
- for(const[F,O,map]of[[A,B,G.T[0]],[B,A,G.T[1]]]){if(!map.human)continue;const K=F.team===0||G.mode===1?{s:'F',g:'G',r:'H',t:'R'}:{s:'K',g:'L',r:';',t:'O'};
-  if(G.lk&&(G.lk.a===F||G.lk.b===F))hint='MASH '+K.g+' TO WIN THE TIE-UP!';
-  else if(F.st==='hold')hint=K.s+' SLAM · FWD+'+K.s+' POWER · BACK+'+K.s+' ROPES'+(F.meter>=100?' · '+K.t+' FINISHER':'');
-  else if(F.st==='pinned')hint='MASH '+K.s+' '+K.g+' '+K.r+' TO KICK OUT!';
-  else if(O.st==='down'&&Math.abs(O.x-F.x)<50&&Math.abs(O.y-F.y)<18)hint=K.g+' PIN · '+K.s+' STOMP';
-  else if(O.st==='whipped'&&O.rb)hint=K.s+' NOW! HIT THEM OFF THE ROPES';}
- if(hint)otxt(hint,192,182,8,'#fff','center');
+ // hints for humans: one line per human player, on a dark strip so they read over the sprites
+ const A=legal(0),B=legal(1),hints=[];
+ for(const[F,O,T]of[[A,B,G.T[0]],[B,A,G.T[1]]]){if(!T.human||G.over)continue;const K=F.team===0||G.mode===1?{s:'F',g:'G',r:'H',t:'R'}:{s:'K',g:'L',r:';',t:'O'};
+  const[cx,cy]=CORNER[F.team],nearC=Math.hypot(F.x-cx,(F.y-cy)*1.4)<40,P=T.f[1-T.legal],free=F.st==='idle'||F.st==='walk'||F.st==='run';let h='';
+  if(G.lk&&(G.lk.a===F||G.lk.b===F))h='MASH '+K.g+' TO WIN THE TIE-UP!';
+  else if(F.st==='hold')h=K.s+' SLAM · FWD+'+K.s+' POWER · BACK+'+K.s+' ROPES'+(F.meter>=100?' · '+K.t+' FINISH':'');
+  else if(F.st==='pinned')h='MASH '+K.s+' '+K.g+' '+K.r+' TO KICK OUT!';
+  else if(O.st==='down'&&Math.abs(O.x-F.x)<50&&Math.abs(O.y-F.y)<18)h=K.g+' PIN · '+K.s+' STOMP';
+  else if(O.st==='whipped'&&O.rb)h=K.s+' NOW! HIT THEM OFF THE ROPES';
+  else if(free&&F.meter>=100)h='METER FULL! '+K.g+' GRAB, THEN '+K.t+' FINISHER';
+  else if(free&&F.hp<F.D.hp*.4&&P.hp>=5)h=nearC?K.t+' NOW TO TAG YOUR PARTNER!':'HURT? GO TO YOUR CORNER, '+K.t+' TAGS';
+  else if(G.time>300*60-480)h=K.s+' STRIKE · '+K.g+' GRAB · '+K.r+' RUN · '+K.t+' TAG';
+  if(h)hints.push([h,F.team])}
+ hints.forEach(([h,t],i)=>{const y=184-i*14;g.globalAlpha=.6;R(0,y-3,W,14,'#000');g.globalAlpha=1;otxt(h,192,y,8,hints.length>1?(t?'#aef':'#fcd'):'#fff','center')});
  if(G.pause){g.globalAlpha=.5;R(0,0,W,H,'#000');g.globalAlpha=1;otxt('PAUSED',192,100,16,'#fff','center')}
 }
 function drawTitle(){
@@ -430,8 +436,23 @@ function drawTitle(){
  otxt('BI BRAWL · TAG TEAM EXHIBITION',192,76,8,CY,'center');
  const keys=['erez','lahav','shahar','rick'];keys.forEach((k,i)=>{const x=[54,110,274,330][i];shadow(x,206);drawF(LOOKS[k],x,206,i<2?1:-1,'idle',G.fr+i*9,false)});
  otxt('VS',192,150,16,RD,'center');
- ['1 PLAYER VS CPU','2 PLAYERS'].forEach((s,i)=>otxt((G.menu===i&&(G.fr>>4)&1?'> ':'  ')+s,192,100+i*16,8,G.menu===i?'#fff':'#9aa3c8','center'));
+ ['1 PLAYER VS CPU','2 PLAYERS','HOW TO PLAY'].forEach((s,i)=>otxt((G.menu===i&&(G.fr>>4)&1?'> ':'  ')+s,192,100+i*16,8,G.menu===i?'#fff':'#9aa3c8','center'));
  if((G.fr>>5)&1)otxt(engaged?'PRESS ENTER':'CLICK HERE, THEN ENTER',192,190,8,'#fff','center');
+}
+function drawHow(){SX=SY=0;
+ g.drawImage(BGR,0,0);g.globalAlpha=.85;R(0,0,W,H,'#05060f');g.globalAlpha=1;
+ otxt('HOW TO PLAY',192,10,16,YL,'center',RD);
+ otxt('P1',236,34,8,RD,'center');otxt('P2',320,34,8,CY,'center');
+ [['MOVE','WASD','ARROWS'],['STRIKE','F','K'],['GRAB','G','L'],['RUN','H',';'],['TAG/FINISH','R','O']].forEach(([a,p1,p2],i)=>{const y=48+i*12;
+  otxt(a,40,y,8,'#9aa3c8');otxt(p1,236,y,8,'#fff','center');otxt(p2,320,y,8,'#fff','center')});
+ ['GRAB A STANDING FOE, MASH GRAB TO WIN',
+  'HOLD: STRIKE SLAM · BACK+STRIKE ROPES',
+  'PIN: GRAB A DOWNED FOE. THREE COUNT WINS!',
+  'PINNED? MASH STRIKE, GRAB OR RUN',
+  'TAG: PRESS TAG IN YOUR OWN CORNER',
+  'P1 CORNER: BOTTOM LEFT · P2: TOP RIGHT',
+  'FINISHER: FILL METER, GRAB, THEN TAG'].forEach((s,i)=>otxt(s,16,114+i*12,8,i===5?CY:'#fff'));
+ if((G.fr>>5)&1)otxt('ENTER OR ESC: BACK',192,204,8,YL,'center');
 }
 function drawOver(){
  g.drawImage(BGR,0,0);g.globalAlpha=.6;R(0,0,W,H,'#05060f');g.globalAlpha=1;
@@ -441,7 +462,7 @@ function drawOver(){
  if(G.oT>50&&(G.fr>>4)&1)otxt('ENTER: REMATCH · ESC: MENU',192,196,8,'#fff','center');
 }
 function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
- if(G.scene==='title')drawTitle();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else drawOver()}
+ if(G.scene==='title')drawTitle();else if(G.scene==='how')drawHow();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else drawOver()}
 
 let acc=0,last=performance.now(),BGR=null;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}

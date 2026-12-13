@@ -22,7 +22,7 @@ function sprRot(L,x,y,f,fr,flash){
 }
 // entrance-only frames ('e' prefix, e.g. Erez with his bass): props stay out of the ring
 function entPose(F,p,fr){const r=F&&F.L.fr;if(!r||!r.eidle)return p;
- if(p==='walk')return['ewalk1','eidle','ewalk2','eidle'][(fr>>3)&3];if(p==='idle')return'eidle';if((p==='win'||p==='taunt')&&r.ewin)return'ewin';return p}
+ if(p==='walk')return r.ewalk1?['ewalk1','eidle','ewalk2','eidle'][(fr>>3)&3]:'eidle';if(p==='idle')return'eidle';if(p==='win'||p==='taunt')return r.ewin?'ewin':'eidle';return p}
 function drawF(L,x,y,f,pose,fr,flash){
  if(L.img){
   let n='idle',ox=0,oy=0,ff=f;const has=k=>L.fr[k];

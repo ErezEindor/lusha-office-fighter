@@ -27,6 +27,8 @@ function drawF(L,x,y,f,pose,fr,flash){
   else if(pose==='walk')n=['walk1','idle','walk2','idle'][(fr>>3)&3];
   else if(pose==='run')n=['walk1','walk2'][(fr>>2)&1];
   else if(pose==='jab')n='punch';
+  else if(pose==='apron')n='grab';
+  else if(pose==='tag')n='punch';
   else if(pose==='kick'){n='punch';oy=3;ox=2}
   else if(pose==='grab'||pose==='lift')n='grab';
   else if(pose==='thrown')n='thrown';
@@ -381,12 +383,22 @@ function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlph
 function fpose(F){
  switch(F.st){case'walk':return'walk';case'run':case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'twhiff':case'lock':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':case'pinned':case'pin':return'down';case'win':return'win';default:return'idle'}
+  case'fall':case'lifted':return'thrown';case'down':case'pinned':case'pin':return'down';case'win':return'win';case'apron':return apronPose(F);default:return'idle'}
+}
+// partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
+// urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
+function apronNear(F){const L=legal(F.team),[cx,cy]=CORNER[F.team];return L.st!=='down'&&L.st!=='pinned'&&Math.hypot(L.x-cx,(L.y-cy)*1.4)<64}
+function apronPose(F){
+ if(G.hype>0)return'win';
+ if(apronNear(F))return'tag';
+ const L=legal(F.team);if(L.st==='held'||L.st==='pinned'||L.st==='down'||L.st==='hit'||L.st==='lifted')return(G.fr>>4)&1?'tag':'apron';
+ return'apron';
 }
 function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
- let y=F.y-F.z;if(F.st==='pin')y-=8;
- drawF(F.L,F.x+SX,y+SY,F.f,p,G.fr+(F.team*13),F.flash>0);
+ let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=8;
+ if(F.st==='apron'){if(apronNear(F))x+=F.f*((G.fr>>3)&1?4:2);else y+=(G.fr>>5)&1}
+ drawF(F.L,x+SX,y+SY,F.f,p,G.fr+(F.team*13),F.flash>0);
  if(F.dizzy){if(F.st!=='held')F.dizzy=0;else for(let i=0;i<3;i++){const a=G.fr*.15+i*2.09,sx=F.x+SX+Math.cos(a)*14,sy=y+SY-100+Math.sin(a)*4;
   g.fillStyle=i===1?'#fff':'#ffe14a';g.fillRect(sx-1,sy-4,3,9);g.fillRect(sx-4,sy-1,9,3);g.fillStyle='#ffe14a';g.fillRect(sx,sy,1,1)}}
 }
@@ -398,7 +410,7 @@ function drawFight(){
  SX=SY=0;if(G.shake>0){SX=(Math.random()*2-1)*G.shake|0;SY=(Math.random()*2-1)*G.shake|0}
  g.drawImage(BGR,SX,SY);
  if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
- const P1=partner(1);if(P1.st==='apron'||P1.st==='win')drawFighter(P1);
+ const P1=partner(1);if(P1.st==='apron'||P1.st==='win'){drawFighter(P1);if(P1.st==='apron')g.drawImage(BRSIDE,SX,SY)}
  const ents=[legal(0),legal(1)].map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
@@ -465,8 +477,14 @@ function drawOver(){
 function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(G.scene==='title')drawTitle();else if(G.scene==='how')drawHow();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else drawOver()}
 
-let acc=0,last=performance.now(),BGR=null;
+let acc=0,last=performance.now(),BGR=null,BRSIDE=null;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
-function start(){if(BGR)return;const im=[ARENA,RROPE,RPOST].find(i=>!i.complete);if(im){im.onload=start;return}BGR=mkRing();requestAnimationFrame(loop)}
+function start(){if(BGR)return;const im=[ARENA,RROPE,RPOST].find(i=>!i.complete);if(im){im.onload=start;return}BGR=mkRing();BRSIDE=mkBackRightSide();requestAnimationFrame(loop)}
+// the back-right post and the right side ropes, cut from the ring background; drawn over the blue team's apron partner
+// so he stands outside the ring behind the post and ropes instead of on top of them
+function mkBackRightSide(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.beginPath();x.rect(340,55,20,50);
+ const e=y=>342.6+.192*y;x.moveTo(e(98)-11,98);x.lineTo(e(98),98);x.lineTo(e(180),180);x.lineTo(e(180)-11,180);x.closePath();
+ x.clip();x.drawImage(BGR,0,0);return c}
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start,start);
 window.__G=G;

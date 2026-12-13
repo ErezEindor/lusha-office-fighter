@@ -20,6 +20,9 @@ function sprRot(L,x,y,f,fr,flash){
  g.setTransform(co,si,-si,co,Math.round(x),Math.round(y));spr(g,L,1,'idle',fr,flash?'#fff':null);
  g.restore();
 }
+// entrance-only frames ('e' prefix, e.g. Erez with his bass): props stay out of the ring
+function entPose(F,p,fr){const r=F&&F.L.fr;if(!r||!r.eidle)return p;
+ if(p==='walk')return r.ewalk1?['ewalk1','eidle','ewalk2','eidle'][(fr>>3)&3]:'eidle';if(p==='idle')return'eidle';if(p==='win'||p==='taunt')return r.ewin?'ewin':'eidle';return p}
 function drawF(L,x,y,f,pose,fr,flash){
  if(L.img){
   let n='idle',ox=0,oy=0,ff=f;const has=k=>L.fr[k];
@@ -114,7 +117,7 @@ function drawEnt(){
  g.globalAlpha=.25;g.beginPath();g.ellipse(cur.x+SX,cur.y+SY,40,9,0,0,Math.PI*2);g.fill();g.restore();
  const ents=[];
  for(const[F]of E.list){const o=F||G.ref;if(!o.in)continue;
-  ents.push({y:o.y,d:()=>{shadow(o.x,o.y,F?undefined:24);drawF(F?F.L:LOOKS.ref,o.x+SX,o.y+SY,F?F.f:G.ref.f,o.in===1?'idle':o.pose,G.fr+(F?F.team*13:0),false)}})}
+  ents.push({y:o.y,d:()=>{shadow(o.x,o.y,F?undefined:24);drawF(F?F.L:LOOKS.ref,o.x+SX,o.y+SY,F?F.f:G.ref.f,entPose(F,o.in===1?'idle':o.pose,G.fr+(F?F.team*13:0)),G.fr+(F?F.team*13:0),false)}})}
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}
   else if(p.disc){R(p.x-4,p.y-4,9,9,'#111');R(p.x-5,p.y-2,11,5,'#111');R(p.x-1,p.y-1,3,3,'#ff8a3a');R(p.x+((G.fr>>2)&1?2:-3),p.y-3,1,1,'#555')}
@@ -269,7 +272,7 @@ function lockStep(){const L=G.lk;L.t++;
 }
 function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
  if(G.T[b.team].human){for(const k of['s','g','r'])if(b.c[k]&&!b.pc[k])P.m++}else if(Math.random()<P.rate)P.m++;
- if(P.m>=P.need){G.pin=null;set(b,'down',20);knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
+ if(P.m>=P.need){G.pin=null;set(b,'down',20);b.koT=G.fr+16;knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
  if(P.t%48===0){P.n++;G.cnt={n:P.n,t:36};snd('count');if(P.n>=3)win(a.team)}
 }
 function win(team){G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
@@ -386,7 +389,7 @@ function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlph
 function fpose(F){
  switch(F.st){case'walk':return'walk';case'run':case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'twhiff':case'lock':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':case'pinned':case'pin':return'down';case'win':return'win';case'apron':return apronPose(F);default:return reachTag(F)?'tag':'idle'}
+  case'fall':case'lifted':return'thrown';case'down':return F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
@@ -403,7 +406,7 @@ function apronPose(F){
 }
 function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
- let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=8;
+ let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=p==='cover'?10:8;
  let f=F.f;if(F.st==='apron'){if(apronNear(F)||apronCall(F))x+=F.f*((G.fr>>3)&1?4:1);else y+=(G.fr>>5)&1}
  else if(p==='tag'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
  drawF(F.L,x+SX,y+SY,f,p,G.fr+(F.team*13),F.flash>0);

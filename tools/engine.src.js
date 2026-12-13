@@ -2,7 +2,10 @@
 const GY0=112,GY1=198,XL=34,XR=350;
 const CORNER=[[XL+6,GY1-4],[XR-6,GY0+4]];
 // the four turnbuckles anyone can climb (top-rope moves); inside the ring floor, height comes from z
-const POSTS=[[XL+8,GY0+4],[XR-8,GY0+4],[XL+8,GY1-4],[XR-8,GY1-4]];
+// climbable corners: only the two front posts. A back turnbuckle's top pad sits so high on screen that a fighter
+// standing on it would be cut off by the HUD and the top edge.
+const POSTS=[[XL+8,GY1-4],[XR-8,GY1-4]];
+const PERCH_X=[XL,XR],PERCH_Z=24;// standing on the top turnbuckle, just inside each front post (art: post top y 156, pads y 168-175)
 const APRON=[[24,216],[368,106]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
@@ -177,7 +180,7 @@ const snd=k=>SND[k]&&SND[k]();
 
 /* ---------- helpers ---------- */
 const STANDING=F=>['idle','walk','run','jab','kick','taunt','twhiff','hit','stomp','whipped'].includes(F.st);
-const FROZEN=new Set(['lock','hold','held','mv','lifted','pin','pinned','apron','win']);
+const FROZEN=new Set(['lock','hold','held','mv','lifted','pin','pinned','apron','win','celebrate','dejected']);
 function clampF(F){let hx=0,hy=0;if(F.x<XL){F.x=XL;hx=1}if(F.x>XR){F.x=XR;hx=1}if(F.y<GY0){F.y=GY0;hy=1}if(F.y>GY1){F.y=GY1;hy=1}return hx||hy?{x:hx,y:hy}:null}
 const downDur=F=>Math.round(70+(1-F.hp/F.max)*50);
 function chkMeter(F){if(F.meter>=100&&!F.full){F.full=1;if(G.T[F.team].f[G.T[F.team].legal]===F){ban('DEADLINE!',50);snd('deadline')}}if(F.meter<100)F.full=0}
@@ -201,13 +204,17 @@ function land(F){
 }
 
 /* ---------- actions ---------- */
+const ROPE_T=18;// frames to step through the ropes on a tag
+function ropeStep(F){const a=Math.min(1,F.t/ROPE_T),e=a*a*(3-2*a);F.x=F.sx+(F.tx-F.sx)*e;F.y=F.sy+(F.ty-F.sy)*e;return a>=1}
 function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
- T.legal=1-T.legal;const[cx,cy]=CORNER[F.team];P.x=cx+(F.team?-14:14);P.y=cy+(F.team?6:-6);P.z=0;set(P,'idle');P.vx=P.vy=0;P.pc={...F.c};P.c={};
- set(F,'apron');F.x=APRON[F.team][0];F.y=APRON[F.team][1];F.f=F.team?-1:1;F.vx=F.vy=0;F.z=0;F.callT=180;
+ T.legal=1-T.legal;const[cx,cy]=CORNER[F.team];
+ // the fresh partner ducks through the ropes into the ring; the tagged fighter climbs out to the apron
+ set(P,'stepin',ROPE_T);P.sx=APRON[F.team][0];P.sy=APRON[F.team][1];P.tx=cx+(F.team?-14:14);P.ty=cy+(F.team?6:-6);P.x=P.sx;P.y=P.sy;P.z=0;P.vx=P.vy=0;P.f=F.team?-1:1;P.pc={...F.c};P.c={};
+ set(F,'stepout',ROPE_T);F.sx=F.x;F.sy=F.y;F.tx=APRON[F.team][0];F.ty=APRON[F.team][1];F.vx=F.vy=0;F.z=0;F.f=F.team?1:-1;F.callT=180;
  ban('TAG!',50);snd('tag');return true}
 /* ---------- top-rope moves (any fighter, any corner) ---------- */
 function nearPost(F){return POSTS.find(([x,y])=>Math.hypot(F.x-x,(F.y-y)*1.4)<34)}
-function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=cx;F.cy=cy;F.ch=cy<(GY0+GY1)/2?22:40;// back turnbuckles sit high on screen: perch lower so the HUD doesn't hide him
+function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=PERCH_X[cx<(XL+XR)/2?0:1];F.cy=cy;F.ch=PERCH_Z;
  F.vx=F.vy=0;snd('swish')}
 function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',24);F.sx=F.x;F.sy=F.y;F.z=F.ch;
  // aim at where the opponent is now; he can still roll or step away
@@ -283,6 +290,10 @@ function pinStart(F,O){set(F,'pin');set(O,'pinned');clampF(O);F.x=O.x+O.f*4;F.y=
  G.pin={a:F,b:O,t:0,n:0,m:0,need:Math.ceil(Math.max(4,4+(100-O.hp)/8)),rate:.07+Math.random()*.05};snd('grab');pop('PIN!',O.x,O.y-50,YL)}
 function lockStep(){const L=G.lk;L.t++;
  for(const[X,rt]of[[L.a,L.ra],[L.b,L.rb]]){if(G.T[X.team].human){if(X.c.g&&!X.pc.g)X.mash++}else if(Math.random()<rt)X.mash++}
+ // the pair sways toward whoever is behind on the mash, so you can see who is winning
+ const lead=L.a.mash-L.b.mash,dir=L.b.x>=L.a.x?1:-1,push=Math.max(-1,Math.min(1,lead/3))*.45;
+ if(push){L.a.x+=dir*push;L.b.x+=dir*push;if(clampF(L.a)||clampF(L.b)){L.a.x-=dir*push;L.b.x-=dir*push}}
+ if(L.t%12===0&&Math.abs(lead)>=2)G.shake=Math.max(G.shake,1);
  if(L.t>=60){const sa=L.a.mash*(1+L.a.D.pow*.1),sb=L.b.mash*(1+L.b.D.pow*.1);const w=sa>=sb?L.a:L.b,l=w===L.a?L.b:L.a;G.lk=null;set(w,'hold',45);set(l,'held');snd('grab')}
 }
 function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
@@ -290,6 +301,23 @@ function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
  if(P.m>=P.need){G.pin=null;set(b,'down',20);b.koT=G.fr+16;knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
  if(P.t%48===0){P.n++;G.cnt={n:P.n,t:36};snd('count');if(P.n>=3)win(a.team)}
 }
+// end of match: the winning partner comes in, both winners walk to the referee in the middle, who raises their hands;
+// the losers get up and stand dejected near their corner. Uses 'handraised'/'dejected' (fighters) and 'raisehands'
+// (referee) frames when an atlas has them.
+const CEL_X=192,CEL_Y=150;
+function celebStart(team){
+ G.T[team].f.forEach((F,k)=>{const side=F===legal(team)?(F.x<CEL_X?-1:1):(legal(team).x<CEL_X?1:-1);
+  set(F,'celebrate');F.vx=F.vy=F.z=0;F.tx=CEL_X+side*30;F.ty=CEL_Y+(k?2:0);F.mv=1;F.dejT=0});
+ const L=legal(1-team);L.dejT=L.st==='down'||L.st==='pinned'?50:0;
+}
+function celebStep(O){
+ const walk=(F,tx,ty,sp)=>{const dx=tx-F.x,dy=ty-F.y,d=Math.hypot(dx,dy);if(d>1.5){F.x+=dx/d*sp;F.y+=dy/d*sp*.75;F.f=dx>0?1:-1;F.mv=1}else{F.mv=0}};
+ for(const F of G.T[O.team].f){walk(F,F.tx,F.ty,1.4);if(!F.mv)F.f=F.x<CEL_X?1:-1}
+ const L=legal(1-O.team);
+ if(L.st!=='dejected'){if(L.dejT>0)L.dejT--;else if(L.st!=='fall'&&L.st!=='dropkick'){set(L,'dejected');L.vx=L.vy=L.z=0;L.mv=1}}
+ else{const[cx,cy]=CORNER[L.team];walk(L,cx+(cx<CEL_X?26:-26),cy+(cy<150?10:-10),.7);if(!L.mv)L.f=L.x<CEL_X?-1:1}
+}
+function celebReady(){const O=G.over;return O&&O.t>=60&&G.T[O.team].f.every(F=>F.st==='celebrate'&&!F.mv)}
 function win(team){G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
 
 /* ---------- per-fighter update ---------- */
@@ -303,6 +331,7 @@ function upd(F,O){
  F.x+=F.vx;F.y+=F.vy;const r=clampF(F);
  const dx=O.x-F.x,ad=Math.abs(dx),ady=Math.abs(O.y-F.y),ds=O.st==='down';
  switch(F.st){
+  case'stepin':{if(ropeStep(F)){set(F,'idle');F.f=F.team?-1:1}break}
   case'idle':case'walk':{
    if(ad>2)F.f=dx>0?1:-1;
    if(pr('t')){const[cx,cy]=CORNER[F.team];if(Math.hypot(F.x-cx,(F.y-cy)*1.4)<40&&tag(F))return;const pc=nearPost(F);if(pc)return climbStart(F,pc);set(F,'taunt',44);F.vx=F.vy=0;pop(F.D.taunt,F.x,F.y-108,YL);snd(F.D.bass?'bass':'taunt');return}
@@ -315,8 +344,10 @@ function upd(F,O){
    const mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);
    if(mx||my){const n=Math.hypot(mx,my),s=.9+F.D.spd*.2;F.vx=mx/n*s;F.vy=my/n*s*.7;if(F.st!=='walk')set(F,'walk')}else{F.vx=F.vy=0;if(F.st!=='idle')set(F,'idle')}
    break}
-  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;F.f=F.cx<(XL+XR)/2?1:-1;
-   if(F.t>=22){set(F,'perch',70);F.z=F.ch}break}
+  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;
+   // climbing: face the turnbuckle so the raised foot steps onto it; turn back toward the ring once on top
+   F.f=F.cx<(XL+XR)/2?-1:1;
+   if(F.t>=22){set(F,'perch',70);F.z=F.ch;F.f=-F.f}break}
   case'perch':{F.z=F.ch;if(ad>2)F.f=dx>0?1:-1;
    // knocked off the turnbuckle by a strike
    if((O.st==='jab'||O.st==='kick')&&O.t>=3&&O.t<=12&&ad<38&&ady<14){dmg(O,F,6);F.flash=4;knock(F,F.x<O.x?-1:1,1);ban('KNOCKED OFF!',50);G.shake=4;snd('hit');return}
@@ -324,7 +355,10 @@ function upd(F,O){
   case'dive':{const a=Math.min(1,F.t/24);F.x=F.sx+(F.tx-F.sx)*a;F.y=F.sy+(F.ty-F.sy)*a;F.z=F.ch*(1-a)+Math.sin(a*Math.PI)*28;
    if(F.t>=24){F.z=0;diveLand(F,O)}break}
   case'run':{
-   if(r){F.rb++;if(r.x){F.vx=-F.vx*1.25;F.vx=Math.max(-4,Math.min(4,F.vx))}if(r.y)F.vy=-F.vy;F.f=Math.sign(F.vx)||F.f;G.rope=12;snd('rope')}
+   if(F.ropeT>0){if(--F.ropeT===0){F.vx=F.svx;F.vy=F.svy;F.f=Math.sign(F.vx)||F.f}else{F.vx=F.vy=0;break}}
+   if(r){F.rb++;let vx=F.vx,vy=F.vy;if(r.x){vx=-vx*1.25;vx=Math.max(-4,Math.min(4,vx))}if(r.y)vy=-vy;
+    // pressed into the ropes for a moment, then spring back faster
+    F.svx=vx;F.svy=vy;F.vx=F.vy=0;F.ropeT=7;G.rope=16;snd('rope');break}
    if(pr('s')){set(F,'dropkick',40);F.vz=2.6;F.z=1;snd('kick');return}
    if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
    if(pr('r')||F.rb>3||F.t>240){set(F,'idle');F.vx=F.vy=0;return}
@@ -387,17 +421,19 @@ function stepFight(){
  if(G.pin)pinStep();
  const A2=legal(0),B2=legal(1);
  if(STANDING(A2)&&STANDING(B2)&&Math.abs(A2.x-B2.x)<24&&Math.abs(A2.y-B2.y)<10){const o=(24-Math.abs(A2.x-B2.x))/2*(B2.x>=A2.x?1:-1);A2.x-=o;B2.x+=o;clampF(A2);clampF(B2)}
+ for(const i of[0,1]){const P=partner(i);if(P.st==='stepout'){P.t++;if(ropeStep(P)){set(P,'apron');P.f=i?-1:1}}}
  for(const i of[0,1]){const P=partner(i);if(P.hp<P.max*.6)P.hp=Math.min(P.max*.6,P.hp+1/60);if(P.lag>P.hp)P.lag=P.hp;if(P.lag<P.hp)P.lag=P.hp}
  if(live)for(const i of[0,1]){const P=partner(i);if(P.st!=='apron')continue;if(P.callT>0){P.callT--;continue}
   // the partner shouts for the tag when the legal fighter is hurting and in trouble or close to the corner
   if(apronCall(P)){pop(['TAG ME!','TAG!','IN HERE!','HAND! HAND!'][(G.fr>>4)&3],Math.min(Math.max(P.x,48),336),Math.max(P.y-104,50),i?'#aef':'#fcd');P.callT=150}}
  // referee
  const R0=G.ref;let tx,ty;
- if(G.pin){tx=G.pin.b.x+(G.pin.b.x<192?40:-40);ty=G.pin.b.y-6}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
+ if(G.over&&G.over.t>=60){tx=CEL_X;ty=CEL_Y-1}else if(G.pin){tx=G.pin.b.x+(G.pin.b.x<192?40:-40);ty=G.pin.b.y-6}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
  const dd=Math.hypot(tx-R0.x,ty-R0.y);if(dd>2){R0.x+=(tx-R0.x)/dd*1.6;R0.y+=(ty-R0.y)/dd*1.2;R0.pose='walk'}else R0.pose=G.pin?((G.cnt&&G.cnt.t>26)?'countslap':'countup'):G.over?(G.over.t<70?'over':'point'):'idle';
  R0.f=((A2.x+B2.x)/2)>R0.x?1:-1;
+ if(celebReady()){R0.pose=LOOKS.ref.fr&&LOOKS.ref.fr.raisehands?'raisehands':'point';R0.f=(G.fr>>5)&1?1:-1}
  if(live){G.time--;if(G.time<=0){const w=A2.hp>=B2.hp?0:1;win(w);G.ban={s:'TIME!',t:120,big:true}}}
- if(G.over){G.over.t++;if(G.over.t===60){for(const F of G.T[G.over.team].f)set(F,'win')}if(G.over.t>=240){G.scene='over';G.oT=0}}
+ if(G.over){const O=G.over;O.t++;if(O.t===60)celebStart(O.team);if(O.t>=60)celebStep(O);if(O.t>=330){G.scene='over';G.oT=0}}
 }
 function tickFx(){for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=p.gr||0;p.l--}G.fx=G.fx.filter(p=>p.l>0);for(const p of G.pops){p.y-=.4;p.l--}G.pops=G.pops.filter(p=>p.l>0)}
 function step(){
@@ -419,9 +455,10 @@ function frontRopes(){
 }
 function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlpha=1}
 function fpose(F){
- switch(F.st){case'walk':return'walk';case'run':case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
-  case'twhiff':case'lock':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':return F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
+ switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
+  case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
+  case'twhiff':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
+  case'fall':case'lifted':return'thrown';case'down':return F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
@@ -430,6 +467,7 @@ function apronCall(F){const L=legal(F.team),[cx,cy]=CORNER[F.team];return L.hp<L
 // legal fighter, hurt and near his own corner, reaches for his partner's hand
 function reachTag(F){if(F.hp>=F.max*.35||(F.st!=='idle'&&F.st!=='walk'))return false;const P=partner(F.team);if(P.st!=='apron')return false;const[cx,cy]=CORNER[F.team];return Math.hypot(F.x-cx,(F.y-cy)*1.4)<80}
 function apronPose(F){
+ if(G.over&&G.over.team!==F.team)return'apron';
  if(G.hype>0)return'win';
  if(apronNear(F))return(G.fr>>3)&1?'tag':'apron';
  if(apronCall(F))return(G.fr>>3)&1?'tag':'apron';
@@ -454,11 +492,14 @@ function drawFight(){
  g.drawImage(BGR,SX,SY);
  if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win'){drawFighter(P1);if(P1.st==='apron')g.drawImage(BRSIDE,SX,SY)}
- const ents=[legal(0),legal(1)].map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
+ const UP=new Set(['climb','perch']),onPost=F=>UP.has(F.st)||(F.st==='dive'&&F.t<8);
+ const inRing=[legal(0),legal(1)];for(const i of[0,1])if(partner(i).st==='celebrate'||partner(i).st==='stepout')inRing.push(partner(i));
+ const ents=inRing.filter(F=>!onPost(F)).map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}else R(p.x,p.y,2,2,p.c)}
  frontRopes();
+ for(const F of[legal(0),legal(1)])if(onPost(F))drawFighter(F);// on the turnbuckle: in front of the post
  const P0=partner(0);if(P0.st==='apron'||P0.st==='win')drawFighter(P0);
  for(const p of G.pops)otxt(p.s,p.x,p.y,8,p.c,'center');
  SX=SY=0;
@@ -509,7 +550,7 @@ function drawHow(){SX=SY=0;
   'PINNED? MASH STRIKE, GRAB OR RUN',
   'TAG: PRESS TAG IN YOUR OWN CORNER',
   'P1 CORNER: BOTTOM LEFT · P2: TOP RIGHT',
-  'TOP ROPE: TAG AT ANY OTHER CORNER, STRIKE',
+  'TOP ROPE: TAG AT A FRONT CORNER, STRIKE',
   'FINISHER: FILL METER, GRAB, THEN TAG'].forEach((s,i)=>otxt(s,16,108+i*12,8,i===5?CY:'#fff'));
  if((G.fr>>5)&1)otxt('ENTER OR ESC: BACK',192,204,8,YL,'center');
 }

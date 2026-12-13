@@ -32,7 +32,7 @@ const MAXSEEN = {};
 // ring floor, mirrors the engine constants
 const XL = 34, XR = 350, GY0 = 112, GY1 = 198;
 // longest legit time (frames) a legal fighter may spend in one state
-const LIMIT = { stepin: 30, climb: 30, perch: 80, dive: 30, lock: 90, hold: 90, held: 200, lifted: 200, mv: 200, pin: 200, pinned: 200, down: 400, fall: 150, dropkick: 150, whipped: 200, run: 260, hit: 150, twhiff: 30, taunt: 60, jab: 40, kick: 40, stomp: 40 };
+const LIMIT = { stepin: 30, climb: 30, perch: 80, dive: 30, lock: 90, hold: 90, held: 200, lifted: 200, mv: 200, pin: 200, pinned: 200, down: 400, fall: 150, dropkick: 150, whipped: 200, run: 260, hit: 150, twhiff: 30, taunt: 60, jab: 40, kick: 40, stomp: 40, shock: 50 };
 const MATCH_MAX = 330 * 60;   // 5:00 clock + intro + result banner, with slack
 
 /* ---------- build the script to run ---------- */

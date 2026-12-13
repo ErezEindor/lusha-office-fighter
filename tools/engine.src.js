@@ -406,7 +406,7 @@ function apronPose(F){
 }
 function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
- let y=F.y-F.z,x=F.x;if(F.st==='pin'&&p!=='cover')y-=8;
+ let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=p==='cover'?10:8;
  let f=F.f;if(F.st==='apron'){if(apronNear(F)||apronCall(F))x+=F.f*((G.fr>>3)&1?4:1);else y+=(G.fr>>5)&1}
  else if(p==='tag'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
  drawF(F.L,x+SX,y+SY,f,p,G.fr+(F.team*13),F.flash>0);

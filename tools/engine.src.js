@@ -6,7 +6,7 @@ const CORNER=[[XL+6,GY1-4],[XR-6,GY0+4]];
 // standing on it would be cut off by the HUD and the top edge.
 const POSTS=[[XL+8,GY1-4],[XR-8,GY1-4]];
 const PERCH_X=[XL,XR],PERCH_Z=24;// standing on the top turnbuckle, just inside each front post (art: post top y 156, pads y 168-175)
-const APRON=[[24,216],[368,106]];
+const APRON=[[24,216],[366,134]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
  erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1,set:1,hrana:'HURRICANRANA',dropk:'STANDING DROPKICK',snap:'SNAP SUPLEX',belly:'BELLY TO BELLY',ddt:'THE DROP-D DDT'},
@@ -25,7 +25,7 @@ function sprRot(L,x,y,f,fr,flash){
  g.restore();
 }
 // entrance-only frames ('e' prefix, e.g. Erez with his bass): props stay out of the ring
-function entPose(F,p,fr){const r=F&&F.L.fr;if(!r||!r.eidle)return p;
+function entPose(F,p,fr){const r=F&&F.L.fr;if(r&&r.etaunt&&!r.eidle)return p==='taunt'||p==='win'?'etaunt':p;if(!r||!r.eidle)return p;
  if(p==='walk')return r.ewalk1?['ewalk1','eidle','ewalk2','eidle'][(fr>>3)&3]:'eidle';if(p==='idle')return'eidle';if(p==='win'||p==='taunt')return r.ewin?'ewin':'eidle';return p}
 function drawF(L,x,y,f,pose,fr,flash){
  if(L.img){

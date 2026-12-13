@@ -461,7 +461,7 @@ function fpose(F){
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
   case'twhiff':case'hold':return F.dizzy?'hit':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
-  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':return F.L.fr&&F.L.fr.heldflat?'heldflat':'thrown';case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
+  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':return F.L.fr&&F.L.fr.heldflat?'heldflat':'thrown';case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?(F.L.fr&&F.L.fr.reach?'reach':'tag'):'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
@@ -471,10 +471,11 @@ function apronCall(F){const L=legal(F.team),[cx,cy]=CORNER[F.team];return L.hp<L
 function reachTag(F){if(F.hp>=F.max*.35||(F.st!=='idle'&&F.st!=='walk'))return false;const P=partner(F.team);if(P.st!=='apron')return false;const[cx,cy]=CORNER[F.team];return Math.hypot(F.x-cx,(F.y-cy)*1.4)<80}
 function apronPose(F){
  if(G.over&&G.over.team!==F.team)return'apron';
- if(G.hype>0)return'win';
- if(apronNear(F))return(G.fr>>3)&1?'tag':'apron';
- if(apronCall(F))return(G.fr>>3)&1?'tag':'apron';
- const L=legal(F.team);if(L.st==='held'||L.st==='pinned'||L.st==='down'||L.st==='hit'||L.st==='lifted')return(G.fr>>4)&1?'tag':'apron';
+ const r=F.L.fr||{},T=k=>r[k]?k:null;
+ if(G.hype>0)return T('apronclap')||'win';
+ if(apronNear(F))return(G.fr>>3)&1?(T('apronask')||'tag'):'apron';
+ if(apronCall(F))return(G.fr>>3)&1?(T('apronask')||'tag'):(T('apronyell')||'apron');
+ const L=legal(F.team);if(L.st==='held'||L.st==='pinned'||L.st==='down'||L.st==='hit'||L.st==='lifted')return(G.fr>>4)&1?(T('apronpoint')||'tag'):'apron';
  return'apron';
 }
 const SPEEDY=new Set(['run','whipped','dive']);
@@ -482,7 +483,7 @@ function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
  let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=p==='cover'?10:8;
  let f=F.f;if(F.st==='apron'){if(apronNear(F)||apronCall(F))x+=F.f*((G.fr>>3)&1?4:1);else y+=(G.fr>>5)&1}
- else if(p==='tag'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
+ else if(p==='tag'||p==='reach'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
  if(F.st==='idle')y+=((G.fr+F.team*13)>>5)&1;// breathing
  if(F.flash>0)x+=(Math.sign(F.vx)||-F.f)*2;// recoil
  if(SPEEDY.has(F.st)){const d=Math.sign(F.vx)||F.f;for(let i=0;i<3;i++){const ly=y-20-i*22+((G.fr>>1)&1)*2,lx=x-d*(26+i*6);R(Math.min(lx,lx-d*18),ly,18,2,'#e8f0ff')}}

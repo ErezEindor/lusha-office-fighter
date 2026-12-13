@@ -272,7 +272,7 @@ function lockStep(){const L=G.lk;L.t++;
 }
 function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
  if(G.T[b.team].human){for(const k of['s','g','r'])if(b.c[k]&&!b.pc[k])P.m++}else if(Math.random()<P.rate)P.m++;
- if(P.m>=P.need){G.pin=null;set(b,'down',20);knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
+ if(P.m>=P.need){G.pin=null;set(b,'down',20);b.koT=G.fr+16;knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
  if(P.t%48===0){P.n++;G.cnt={n:P.n,t:36};snd('count');if(P.n>=3)win(a.team)}
 }
 function win(team){G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
@@ -389,7 +389,7 @@ function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlph
 function fpose(F){
  switch(F.st){case'walk':return'walk';case'run':case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'twhiff':case'lock':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':case'pinned':return'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);default:return reachTag(F)?'tag':'idle'}
+  case'fall':case'lifted':return'thrown';case'down':return F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.

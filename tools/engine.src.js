@@ -7,7 +7,7 @@ const DEF={
  erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1,set:1,hrana:'HURRICANRANA',dropk:'STANDING DROPKICK',snap:'SNAP SUPLEX',belly:'BELLY TO BELLY',ddt:'THE DROP-D DDT'},
  lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
  shahar:{hp:110,pow:4,spd:4,light:'SIDE B SUPLEX',heavy:'GRILL SLAM',whip:'SPIN THE RECORD',run:'SIDE B SPIN',fin:'THE MEDIUM RARE DROP',taunt:'DROP THE NEEDLE!',build:{at:[4,14,24,34],say:['*SCRATCH*','*SIZZLE*','*FLIP*','ORDER UP!'],sfx:'swish',c:'#ff8a3a',fx:'note'}},
- yair:{hp:115,pow:4,spd:3,light:'POWER CHORD CHOP',heavy:'THE AMP STACK SLAM',whip:'FEEDBACK LOOP',run:'STAGE DIVE TACKLE',fin:'THE ENCORE',taunt:'ARE YOU READY TO ROCK?!',build:{at:[4,14,24,34],say:['ONE...','TWO...','ONE-TWO-THREE-FOUR!','ENCORE!'],sfx:'cheer',c:'#ffb347',fx:'note'}},
+ yair:{hp:115,pow:4,spd:3,light:'POWER CHORD CHOP',heavy:'THE AMP STACK SLAM',whip:'FEEDBACK LOOP',run:'STAGE DIVE TACKLE',fin:'IMAGINE',taunt:'ARE YOU READY TO ROCK?!',build:{at:[4,14,24,34],say:['CLOSE YOUR EYES...','PICTURE THIS...','NOW IMAGINE...','IMAGINE!'],sfx:'cheer',c:'#ffb347',fx:'note'}},
  rick:{hp:120,pow:4,spd:3,light:'SPAM FILTER HEADBUTT',heavy:'THE REPLY-ALL SLAM',whip:'FORWARD TO EVERYONE',run:'OUT-OF-OFFICE DROPKICK',fin:'CC: ENTIRE COMPANY',taunt:'PER MY LAST EMAIL!',build:{at:[6,20,32],say:['REPLY...','...ALL...','SENT!'],sfx:'bell',c:'#7fd0ff',fx:'burst'}}
 };
 const WORDS=['SYNERGY!','PING!','ESCALATED!','BLOCKER!','DEADLINE!','CIRCLE BACK!','SHIP IT!','OOF!'];
@@ -70,7 +70,7 @@ function startMatch(){
 /* ---------- ring entrances ---------- */
 const ENT={
  shahar:{nick:'"MEDIUM RARE"',line:'SPINS VINYL. GRILLS STEAK.',c:'#ff8a3a',fx:'vinyl',sfx:'swish'},
- yair:{nick:'"ENCORE" YAIR',line:'ONE MORE SONG. ONE MORE SLAM.',c:'#ffb347',fx:'note',sfx:'cheer'},
+ yair:{nick:'"YOKO" BREGMAN',line:'ONE MORE SONG. ONE MORE SLAM.',c:'#ffb347',fx:'note',sfx:'cheer'},
  rick:{nick:'"REPLY-ALL" RICK',line:'PER MY LAST EMAIL...',c:'#7fd0ff',fx:'mail',sfx:'bell'},
  lahav:{nick:'THE TAHINI TITAN',line:'FUELED BY SESAME.',c:'#e8c070',fx:'sesame',sfx:'cheer'},
  erez:{nick:'THE FUNK ENGINEER',line:'SLAPS BASS. SHIPS CODE.',c:MG,fx:'note',sfx:'bass'},

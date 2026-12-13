@@ -20,6 +20,9 @@ function sprRot(L,x,y,f,fr,flash){
  g.setTransform(co,si,-si,co,Math.round(x),Math.round(y));spr(g,L,1,'idle',fr,flash?'#fff':null);
  g.restore();
 }
+// entrance-only frames ('e' prefix, e.g. Erez with his bass): props stay out of the ring
+function entPose(F,p,fr){const r=F&&F.L.fr;if(!r||!r.eidle)return p;
+ if(p==='walk')return['ewalk1','eidle','ewalk2','eidle'][(fr>>3)&3];if(p==='idle')return'eidle';if((p==='win'||p==='taunt')&&r.ewin)return'ewin';return p}
 function drawF(L,x,y,f,pose,fr,flash){
  if(L.img){
   let n='idle',ox=0,oy=0,ff=f;const has=k=>L.fr[k];
@@ -114,7 +117,7 @@ function drawEnt(){
  g.globalAlpha=.25;g.beginPath();g.ellipse(cur.x+SX,cur.y+SY,40,9,0,0,Math.PI*2);g.fill();g.restore();
  const ents=[];
  for(const[F]of E.list){const o=F||G.ref;if(!o.in)continue;
-  ents.push({y:o.y,d:()=>{shadow(o.x,o.y,F?undefined:24);drawF(F?F.L:LOOKS.ref,o.x+SX,o.y+SY,F?F.f:G.ref.f,o.in===1?'idle':o.pose,G.fr+(F?F.team*13:0),false)}})}
+  ents.push({y:o.y,d:()=>{shadow(o.x,o.y,F?undefined:24);drawF(F?F.L:LOOKS.ref,o.x+SX,o.y+SY,F?F.f:G.ref.f,entPose(F,o.in===1?'idle':o.pose,G.fr+(F?F.team*13:0)),G.fr+(F?F.team*13:0),false)}})}
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}
   else if(p.disc){R(p.x-4,p.y-4,9,9,'#111');R(p.x-5,p.y-2,11,5,'#111');R(p.x-1,p.y-1,3,3,'#ff8a3a');R(p.x+((G.fr>>2)&1?2:-3),p.y-3,1,1,'#555')}

@@ -427,8 +427,9 @@ function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
  ban('TAG!',50);snd('tag');return true}
 /* ---------- top-rope moves (any fighter, any corner) ---------- */
 function nearPost(F){return POSTS.find(([x,y])=>Math.hypot(F.x-x,(F.y-y)*1.4)<34)}
-function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=cx;F.cy=cy;F.vx=F.vy=0;snd('swish')}
-function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',24);F.sx=F.x;F.sy=F.y;F.z=40;
+function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=cx;F.cy=cy;F.ch=cy<(GY0+GY1)/2?22:40;// back turnbuckles sit high on screen: perch lower so the HUD doesn't hide him
+ F.vx=F.vy=0;snd('swish')}
+function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',24);F.sx=F.x;F.sy=F.y;F.z=F.ch;
  // aim at where the opponent is now; he can still roll or step away
  const tx=Math.max(XL,Math.min(XR,O.x-(F.dk==='cross'?F.f*10:0))),ty=Math.max(GY0,Math.min(GY1,O.y));F.tx=tx;F.ty=ty;
  ban(F.dk==='elbow'?'TOP-ROPE ELBOW!':'FLYING CROSSBODY!',50);snd('swish');G.hype=Math.max(G.hype,90)}
@@ -534,13 +535,13 @@ function upd(F,O){
    const mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);
    if(mx||my){const n=Math.hypot(mx,my),s=.9+F.D.spd*.2;F.vx=mx/n*s;F.vy=my/n*s*.7;if(F.st!=='walk')set(F,'walk')}else{F.vx=F.vy=0;if(F.st!=='idle')set(F,'idle')}
    break}
-  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*40;F.f=F.cx<(XL+XR)/2?1:-1;
-   if(F.t>=22){set(F,'perch',70);F.z=40}break}
-  case'perch':{F.z=40;if(ad>2)F.f=dx>0?1:-1;
+  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;F.f=F.cx<(XL+XR)/2?1:-1;
+   if(F.t>=22){set(F,'perch',70);F.z=F.ch}break}
+  case'perch':{F.z=F.ch;if(ad>2)F.f=dx>0?1:-1;
    // knocked off the turnbuckle by a strike
    if((O.st==='jab'||O.st==='kick')&&O.t>=3&&O.t<=12&&ad<38&&ady<14){dmg(O,F,6);F.flash=4;knock(F,F.x<O.x?-1:1,1);ban('KNOCKED OFF!',50);G.shake=4;snd('hit');return}
    if(pr('s')||F.t>=F.dur)diveStart(F,O);break}
-  case'dive':{const a=Math.min(1,F.t/24);F.x=F.sx+(F.tx-F.sx)*a;F.y=F.sy+(F.ty-F.sy)*a;F.z=40*(1-a)+Math.sin(a*Math.PI)*28;
+  case'dive':{const a=Math.min(1,F.t/24);F.x=F.sx+(F.tx-F.sx)*a;F.y=F.sy+(F.ty-F.sy)*a;F.z=F.ch*(1-a)+Math.sin(a*Math.PI)*28;
    if(F.t>=24){F.z=0;diveLand(F,O)}break}
   case'run':{
    if(r){F.rb++;if(r.x){F.vx=-F.vx*1.25;F.vx=Math.max(-4,Math.min(4,F.vx))}if(r.y)F.vy=-F.vy;F.f=Math.sign(F.vx)||F.f;G.rope=12;snd('rope')}

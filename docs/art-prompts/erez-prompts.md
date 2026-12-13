@@ -1,0 +1,150 @@
+# EREZ "The Funk Engineer": personal sheets
+Attach Erez's reference sprite, paste the prompt and the negative prompt. Do the shared sheets first (especially V).
+
+## His moves
+| Sheet | Slot | Move | Victim (V) |
+|---|---|---|---|
+| B | healthy | HURRICANRANA | flipped |
+| B | hurt STRIKE | SNAP SUPLEX | held upside down, slammed |
+| B | hurt GRAB | BELLY TO BELLY | held flat, slammed |
+| B | weak | THE DROP-D DDT | head drop |
+| E | head STRIKE | BASSLINE ELBOW | down |
+| E | head GRAB | CHORUS CHINLOCK | chinlocked |
+| E | legs STRIKE | BEAT DROP (leg drop) | down |
+| E | legs GRAB | FIGURE-FOUR FUNK | figure-four |
+| F | standing STRIKE | FRETBOARD TACKLE | knocked flat back |
+| F | standing GRAB | GROOVE BULLDOG | head drop |
+| F | down STRIKE | STAGE SLIDE (knee drop) | down |
+| F | down GRAB | FUNK SPLASH (senton) | down |
+| G | behind STRIKE | BACKBEAT (atomic drop) | atomic hop |
+| G | behind GRAB | DROP-D BACK SUPLEX | held upside down, slammed |
+| G | hold | SLOW JAM (sleeper) | sleepered |
+
+## Sheet B: grapple and slams
+Slots 1-2 lock-up and facelock, then his moves by the opponent's health.
+Save as: `erez_B.png`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+
+Top row, left to right:
+1. LOCK-UP: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, head down beside the opponent's head, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
+2. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
+3. HURRICANRANA start: leaping up, legs scissored around an invisible head at shoulder height, arms out.
+4. HURRICANRANA flip: upside down mid-flip, legs still scissored, hands reaching for the mat.
+5. SNAP SUPLEX lift: arms locked around an invisible waist, lifting fast, leaning back.
+Bottom row, left to right:
+6. SNAP SUPLEX fall: falling backward fast, arms locked overhead.
+7. BELLY TO BELLY lift: chest to chest, arms locked around an invisible waist, lifting, knees bent.
+8. BELLY TO BELLY throw: twisting backward, arms releasing over his shoulder.
+9. DDT set-up: arm locked around an invisible head at his hip, other arm up.
+10. DDT drop: falling backward, arm still locked, legs kicking up.
+```
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+## Sheet E: opponent down (head and legs)
+Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.
+Save as: `erez_E.png`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+
+Top row, left to right:
+1. BASSLINE ELBOW: spinning once, one elbow cocked, funky lean.
+2. falling sideways, elbow pointed down.
+3. CHORUS CHINLOCK: kneeling behind an invisible seated opponent, arms locked around the neck.
+4. squeezing harder, head back, singing with mouth open.
+5. BEAT DROP: jumping, sitting in the air, one leg straight out.
+Bottom row, left to right:
+6. landed sitting, leg out, arms up.
+7. FIGURE-FOUR FUNK: standing, stepping one leg over invisible legs, twisting.
+8. sitting back on the mat, legs crossed and locked, leaning back, grinning.
+9. pulling an invisible opponent up by both wrists.
+10. dragging an invisible opponent by the ankles, walking backward to the LEFT.
+```
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+## Sheet F: running attacks
+Slot 1 hitting the ropes, 2-5 opponent standing, 6-9 opponent down, 10 missed.
+Save as: `erez_F.png`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+
+Top row, left to right:
+1. back into the ropes, leaning back, arms spread gripping an invisible rope at hip height.
+2. FRETBOARD TACKLE: charging low, shoulder leading.
+3. impact, shoulder driven forward, head down.
+4. GROOVE BULLDOG: leaping forward, one arm hooking an invisible head.
+5. falling face-first, arm locked.
+Bottom row, left to right:
+6. STAGE SLIDE: jumping forward, knee raised.
+7. landed on one knee, fist up.
+8. FUNK SPLASH: flipping backward in the air, knees tucked.
+9. landed on his back, arms out, grinning.
+10. stumbling forward off balance, arms windmilling.
+```
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, ropes, speed lines`
+
+## Sheet G: behind the opponent (8 poses)
+Waistlock, his two moves from behind, his hold, a shove.
+Save as: `erez_G.png`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x1000. Exactly 8 separate poses in 2 rows of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+
+Top row, left to right:
+1. rear waistlock, arms locked around an invisible waist.
+2. BACKBEAT: lifting an invisible body, knee raised.
+3. dropping it onto the knee, nodding to a beat.
+4. DROP-D BACK SUPLEX: arms locked around an invisible waist, lifting.
+Bottom row, left to right:
+5. arching backward high, feet leaving the mat.
+6. SLOW JAM: one arm around an invisible neck from behind, other hand on the back of the head, eyes closed, swaying.
+7. squeezing harder, humming.
+8. shoving forward with both palms.
+```
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+## Sheet H: taunts and finisher
+3 taunts, then his finisher beat by beat.
+Save as: `erez_H.png`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+
+Top row, left to right:
+1. TAUNT: slapping an invisible bass, eyes closed, head bobbing, big grin.
+2. TAUNT: funk dance, one knee up, pointing to the sky.
+3. TAUNT: hand cupped to the ear toward the crowd ("FUNK IT UP!").
+4. FINISHER SIGNAL: pointing at the opponent, other hand slapping an invisible bass string, shouting.
+5. stomping the beat, one foot raised, counting in with his fingers.
+Bottom row, left to right:
+6. leaping high, airborne, knees tucked, one arm hooked as if around a head.
+7. falling backward with an arm wrapped around an invisible head (the drop).
+8. landed sitting, arm still locked around the invisible head.
+9. kneeling, plucking an invisible bass string toward the crowd.
+10. standing, both arms raised, head thrown back, eyes closed, grinning.
+```
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+

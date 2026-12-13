@@ -197,7 +197,7 @@ function land(F){
 /* ---------- actions ---------- */
 function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
  T.legal=1-T.legal;const[cx,cy]=CORNER[F.team];P.x=cx+(F.team?-14:14);P.y=cy+(F.team?6:-6);P.z=0;set(P,'idle');P.vx=P.vy=0;P.pc={...F.c};P.c={};
- set(F,'apron');F.x=APRON[F.team][0];F.y=APRON[F.team][1];F.f=F.team?-1:1;F.vx=F.vy=0;F.z=0;
+ set(F,'apron');F.x=APRON[F.team][0];F.y=APRON[F.team][1];F.f=F.team?-1:1;F.vx=F.vy=0;F.z=0;F.callT=180;
  ban('TAG!',50);snd('tag');return true}
 function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f*15;O.x=mid+F.f*15;O.y=F.y;clampF(F);clampF(O);
  set(F,'lock');set(O,'lock');F.vx=F.vy=O.vx=O.vy=0;F.mash=O.mash=0;G.lk={a:F,b:O,t:0,ra:.08+Math.random()*.05,rb:.08+Math.random()*.05};snd('grab')}
@@ -353,6 +353,9 @@ function stepFight(){
  const A2=legal(0),B2=legal(1);
  if(STANDING(A2)&&STANDING(B2)&&Math.abs(A2.x-B2.x)<24&&Math.abs(A2.y-B2.y)<10){const o=(24-Math.abs(A2.x-B2.x))/2*(B2.x>=A2.x?1:-1);A2.x-=o;B2.x+=o;clampF(A2);clampF(B2)}
  for(const i of[0,1]){const P=partner(i);if(P.hp<P.max*.6)P.hp=Math.min(P.max*.6,P.hp+1/60);if(P.lag>P.hp)P.lag=P.hp;if(P.lag<P.hp)P.lag=P.hp}
+ if(live)for(const i of[0,1]){const P=partner(i);if(P.st!=='apron')continue;if(P.callT>0){P.callT--;continue}
+  // the partner shouts for the tag when the legal fighter is hurting and in trouble or close to the corner
+  if(apronCall(P)){pop(['TAG ME!','TAG!','IN HERE!','HAND! HAND!'][(G.fr>>4)&3],Math.min(Math.max(P.x,48),336),Math.max(P.y-104,50),i?'#aef':'#fcd');P.callT=150}}
  // referee
  const R0=G.ref;let tx,ty;
  if(G.pin){tx=G.pin.b.x+(G.pin.b.x<192?40:-40);ty=G.pin.b.y-6}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
@@ -383,22 +386,27 @@ function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlph
 function fpose(F){
  switch(F.st){case'walk':return'walk';case'run':case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'twhiff':case'lock':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':case'pinned':case'pin':return'down';case'win':return'win';case'apron':return apronPose(F);default:return'idle'}
+  case'fall':case'lifted':return'thrown';case'down':case'pinned':case'pin':return'down';case'win':return'win';case'apron':return apronPose(F);default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
 function apronNear(F){const L=legal(F.team),[cx,cy]=CORNER[F.team];return L.st!=='down'&&L.st!=='pinned'&&Math.hypot(L.x-cx,(L.y-cy)*1.4)<64}
+function apronCall(F){const L=legal(F.team),[cx,cy]=CORNER[F.team];return L.hp<L.max*.45&&(L.st==='held'||L.st==='down'||L.st==='hit'||Math.hypot(L.x-cx,(L.y-cy)*1.4)<90)}
+// legal fighter, hurt and near his own corner, reaches for his partner's hand
+function reachTag(F){if(F.hp>=F.max*.35||(F.st!=='idle'&&F.st!=='walk'))return false;const P=partner(F.team);if(P.st!=='apron')return false;const[cx,cy]=CORNER[F.team];return Math.hypot(F.x-cx,(F.y-cy)*1.4)<80}
 function apronPose(F){
  if(G.hype>0)return'win';
- if(apronNear(F))return'tag';
+ if(apronNear(F))return(G.fr>>3)&1?'tag':'apron';
+ if(apronCall(F))return(G.fr>>3)&1?'tag':'apron';
  const L=legal(F.team);if(L.st==='held'||L.st==='pinned'||L.st==='down'||L.st==='hit'||L.st==='lifted')return(G.fr>>4)&1?'tag':'apron';
  return'apron';
 }
 function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
  let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=8;
- if(F.st==='apron'){if(apronNear(F))x+=F.f*((G.fr>>3)&1?4:2);else y+=(G.fr>>5)&1}
- drawF(F.L,x+SX,y+SY,F.f,p,G.fr+(F.team*13),F.flash>0);
+ let f=F.f;if(F.st==='apron'){if(apronNear(F)||apronCall(F))x+=F.f*((G.fr>>3)&1?4:1);else y+=(G.fr>>5)&1}
+ else if(p==='tag'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
+ drawF(F.L,x+SX,y+SY,f,p,G.fr+(F.team*13),F.flash>0);
  if(F.dizzy){if(F.st!=='held')F.dizzy=0;else for(let i=0;i<3;i++){const a=G.fr*.15+i*2.09,sx=F.x+SX+Math.cos(a)*14,sy=y+SY-100+Math.sin(a)*4;
   g.fillStyle=i===1?'#fff':'#ffe14a';g.fillRect(sx-1,sy-4,3,9);g.fillRect(sx-4,sy-1,9,3);g.fillStyle='#ffe14a';g.fillRect(sx,sy,1,1)}}
 }

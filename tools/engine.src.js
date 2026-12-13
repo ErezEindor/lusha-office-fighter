@@ -7,6 +7,7 @@ const DEF={
  erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1,set:1,hrana:'HURRICANRANA',dropk:'STANDING DROPKICK',snap:'SNAP SUPLEX',belly:'BELLY TO BELLY',ddt:'THE DROP-D DDT'},
  lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
  shahar:{hp:110,pow:4,spd:4,light:'SIDE B SUPLEX',heavy:'GRILL SLAM',whip:'SPIN THE RECORD',run:'SIDE B SPIN',fin:'THE MEDIUM RARE DROP',taunt:'DROP THE NEEDLE!',build:{at:[4,14,24,34],say:['*SCRATCH*','*SIZZLE*','*FLIP*','ORDER UP!'],sfx:'swish',c:'#ff8a3a',fx:'note'}},
+ yair:{hp:115,pow:4,spd:3,light:'POWER CHORD CHOP',heavy:'THE AMP STACK SLAM',whip:'FEEDBACK LOOP',run:'STAGE DIVE TACKLE',fin:'THE ENCORE',taunt:'ARE YOU READY TO ROCK?!',build:{at:[4,14,24,34],say:['ONE...','TWO...','ONE-TWO-THREE-FOUR!','ENCORE!'],sfx:'cheer',c:'#ffb347',fx:'note'}},
  rick:{hp:120,pow:4,spd:3,light:'SPAM FILTER HEADBUTT',heavy:'THE REPLY-ALL SLAM',whip:'FORWARD TO EVERYONE',run:'OUT-OF-OFFICE DROPKICK',fin:'CC: ENTIRE COMPANY',taunt:'PER MY LAST EMAIL!',build:{at:[6,20,32],say:['REPLY...','...ALL...','SENT!'],sfx:'bell',c:'#7fd0ff',fx:'burst'}}
 };
 const WORDS=['SYNERGY!','PING!','ESCALATED!','BLOCKER!','DEADLINE!','CIRCLE BACK!','SHIP IT!','OOF!'];
@@ -58,7 +59,7 @@ function note(x,y){G.fx.push({x,y,vx:Math.random()*.6-.3,vy:-.6,l:50,c:MG,note:1
 const word=()=>WORDS[Math.random()*WORDS.length|0];
 
 function startMatch(){
- G.T=[{f:[mk('erez',0),mk('lahav',0)],legal:0,human:true,map:G.mode===1?MERGE:MAP1},{f:[mk('shahar',1),mk('rick',1)],legal:0,human:G.mode===2,map:MAP2}];
+ G.T=[{f:[mk('erez',0),mk('lahav',0)],legal:0,human:true,map:G.mode===1?MERGE:MAP1},{f:[mk('shahar',1),mk('yair',1)],legal:0,human:G.mode===2,map:MAP2}];
  const[A,B]=[legal(0),legal(1)];A.x=120;A.y=170;A.f=1;B.x=260;B.y=140;B.f=-1;
  for(const i of[0,1]){const P=partner(i);set(P,'apron');P.x=APRON[i][0];P.y=APRON[i][1];P.f=i?-1:1}
  G.fx=[];G.pops=[];G.lk=G.pin=G.over=G.ban=null;G.intro=130;G.time=300*60;G.msg=TEAMN[0]+' VS';G.msgT=70;G.scene='fight';G.pause=false;
@@ -67,6 +68,7 @@ function startMatch(){
 /* ---------- ring entrances ---------- */
 const ENT={
  shahar:{nick:'"MEDIUM RARE"',line:'SPINS VINYL. GRILLS STEAK.',c:'#ff8a3a',fx:'vinyl',sfx:'swish'},
+ yair:{nick:'"ENCORE" YAIR',line:'ONE MORE SONG. ONE MORE SLAM.',c:'#ffb347',fx:'note',sfx:'cheer'},
  rick:{nick:'"REPLY-ALL" RICK',line:'PER MY LAST EMAIL...',c:'#7fd0ff',fx:'mail',sfx:'bell'},
  lahav:{nick:'THE TAHINI TITAN',line:'FUELED BY SESAME.',c:'#e8c070',fx:'sesame',sfx:'cheer'},
  erez:{nick:'THE FUNK ENGINEER',line:'SLAPS BASS. SHIPS CODE.',c:MG,fx:'note',sfx:'bass'},
@@ -433,7 +435,7 @@ function drawTitle(){
  g.drawImage(BGR,0,0);g.globalAlpha=.55;R(0,0,W,H,'#05060f');g.globalAlpha=1;
  otxt('LUSHA',192,22,16,'#fff','center','#0b1a5a');otxt('OFFICE FIGHTER',192,44,24,YL,'center',RD);
  otxt('BI BRAWL · TAG TEAM EXHIBITION',192,76,8,CY,'center');
- const keys=['erez','lahav','shahar','rick'];keys.forEach((k,i)=>{const x=[54,110,274,330][i];shadow(x,206);drawF(LOOKS[k],x,206,i<2?1:-1,'idle',G.fr+i*9,false)});
+ const keys=['erez','lahav','shahar','yair'];keys.forEach((k,i)=>{const x=[54,110,274,330][i];shadow(x,206);drawF(LOOKS[k],x,206,i<2?1:-1,'idle',G.fr+i*9,false)});
  otxt('VS',192,150,16,RD,'center');
  ['1 PLAYER VS CPU','2 PLAYERS','HOW TO PLAY'].forEach((s,i)=>otxt((G.menu===i&&(G.fr>>4)&1?'> ':'  ')+s,192,100+i*16,8,G.menu===i?'#fff':'#9aa3c8','center'));
  if((G.fr>>5)&1)otxt(engaged?'PRESS ENTER':'CLICK HERE, THEN ENTER',192,190,8,'#fff','center');

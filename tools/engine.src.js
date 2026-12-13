@@ -2,7 +2,10 @@
 const GY0=112,GY1=198,XL=34,XR=350;
 const CORNER=[[XL+6,GY1-4],[XR-6,GY0+4]];
 // the four turnbuckles anyone can climb (top-rope moves); inside the ring floor, height comes from z
-const POSTS=[[XL+8,GY0+4],[XR-8,GY0+4],[XL+8,GY1-4],[XR-8,GY1-4]];
+// climbable corners: only the two front posts. A back turnbuckle's top pad sits so high on screen that a fighter
+// standing on it would be cut off by the HUD and the top edge.
+const POSTS=[[XL+8,GY1-4],[XR-8,GY1-4]];
+const PERCH_X=[XL,XR],PERCH_Z=24;// standing on the top turnbuckle, just inside each front post (art: post top y 156, pads y 168-175)
 const APRON=[[24,216],[368,106]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
@@ -207,7 +210,7 @@ function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
  ban('TAG!',50);snd('tag');return true}
 /* ---------- top-rope moves (any fighter, any corner) ---------- */
 function nearPost(F){return POSTS.find(([x,y])=>Math.hypot(F.x-x,(F.y-y)*1.4)<34)}
-function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=cx;F.cy=cy;F.ch=cy<(GY0+GY1)/2?22:40;// back turnbuckles sit high on screen: perch lower so the HUD doesn't hide him
+function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=PERCH_X[cx<(XL+XR)/2?0:1];F.cy=cy;F.ch=PERCH_Z;
  F.vx=F.vy=0;snd('swish')}
 function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',24);F.sx=F.x;F.sy=F.y;F.z=F.ch;
  // aim at where the opponent is now; he can still roll or step away
@@ -315,8 +318,10 @@ function upd(F,O){
    const mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);
    if(mx||my){const n=Math.hypot(mx,my),s=.9+F.D.spd*.2;F.vx=mx/n*s;F.vy=my/n*s*.7;if(F.st!=='walk')set(F,'walk')}else{F.vx=F.vy=0;if(F.st!=='idle')set(F,'idle')}
    break}
-  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;F.f=F.cx<(XL+XR)/2?1:-1;
-   if(F.t>=22){set(F,'perch',70);F.z=F.ch}break}
+  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;
+   // climbing: face the turnbuckle so the raised foot steps onto it; turn back toward the ring once on top
+   F.f=F.cx<(XL+XR)/2?-1:1;
+   if(F.t>=22){set(F,'perch',70);F.z=F.ch;F.f=-F.f}break}
   case'perch':{F.z=F.ch;if(ad>2)F.f=dx>0?1:-1;
    // knocked off the turnbuckle by a strike
    if((O.st==='jab'||O.st==='kick')&&O.t>=3&&O.t<=12&&ad<38&&ady<14){dmg(O,F,6);F.flash=4;knock(F,F.x<O.x?-1:1,1);ban('KNOCKED OFF!',50);G.shake=4;snd('hit');return}
@@ -454,11 +459,13 @@ function drawFight(){
  g.drawImage(BGR,SX,SY);
  if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win'){drawFighter(P1);if(P1.st==='apron')g.drawImage(BRSIDE,SX,SY)}
- const ents=[legal(0),legal(1)].map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
+ const UP=new Set(['climb','perch']),onPost=F=>UP.has(F.st)||(F.st==='dive'&&F.t<8);
+ const ents=[legal(0),legal(1)].filter(F=>!onPost(F)).map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}else R(p.x,p.y,2,2,p.c)}
  frontRopes();
+ for(const F of[legal(0),legal(1)])if(onPost(F))drawFighter(F);// on the turnbuckle: in front of the post
  const P0=partner(0);if(P0.st==='apron'||P0.st==='win')drawFighter(P0);
  for(const p of G.pops)otxt(p.s,p.x,p.y,8,p.c,'center');
  SX=SY=0;
@@ -509,7 +516,7 @@ function drawHow(){SX=SY=0;
   'PINNED? MASH STRIKE, GRAB OR RUN',
   'TAG: PRESS TAG IN YOUR OWN CORNER',
   'P1 CORNER: BOTTOM LEFT · P2: TOP RIGHT',
-  'TOP ROPE: TAG AT ANY OTHER CORNER, STRIKE',
+  'TOP ROPE: TAG AT A FRONT CORNER, STRIKE',
   'FINISHER: FILL METER, GRAB, THEN TAG'].forEach((s,i)=>otxt(s,16,108+i*12,8,i===5?CY:'#fff'));
  if((G.fr>>5)&1)otxt('ENTER OR ESC: BACK',192,204,8,YL,'center');
 }

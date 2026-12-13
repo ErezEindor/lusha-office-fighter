@@ -32,7 +32,7 @@ function drawF(L,x,y,f,pose,fr,flash){
   let n='idle',ox=0,oy=0,ff=f;const has=k=>L.fr[k];
   if(L.fr[pose]&&pose!=='idle'&&pose!=='down'&&pose!=='win')n=pose;
   else if(pose==='walk')n=['walk1','idle','walk2','idle'][(fr>>3)&3];
-  else if(pose==='run')n=['walk1','walk2'][(fr>>2)&1];
+  else if(pose==='run')n=has('run1')?['run1','run2'][(fr>>2)&1]:['walk1','walk2'][(fr>>2)&1];
   else if(pose==='jab')n='punch';
   else if(pose==='apron'||pose==='climb')n='grab';
   else if(pose==='perch')n=has('taunt')?'taunt':'win';
@@ -192,7 +192,7 @@ function hit(A,D,d,kind){
  dmg(A,D,d);D.flash=3;const dir=D.x>A.x?1:-1;
  G.hs=kind==='down'?6:4;G.shake=kind==='down'?4:2;G.hype=Math.max(G.hype,kind==='down'?60:25);snd(kind==='down'?'big':'hit');
  burst(D.x-dir*8,D.y-60,YL,kind==='down'?14:8);if(kind==='down')ring(D.x,D.y-2,'#fff');if(d>=8)pop(word(),D.x,D.y-104);
- if(kind==='down')knock(D,dir);else{set(D,'hit',kind==='stagger'?26:14);D.vx=dir*(kind==='stagger'?2.4:1.3);D.vy=0}
+ if(kind==='down')knock(D,dir);else{set(D,'hit',kind==='stagger'?26:14);D.hk=kind;D.vx=dir*(kind==='stagger'?2.4:1.3);D.vy=0}
 }
 function att(F,O,reach,d,kind){
  if(F.hitDone||!STANDING(O)||Math.abs(O.y-F.y)>12)return;
@@ -456,10 +456,10 @@ function frontRopes(){
 }
 function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlpha=1}
 function fpose(F){
- switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':return'jab';case'kick':case'stomp':return'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
+ switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':return'jab';case'kick':return'kick';case'stomp':return F.L.fr&&F.L.fr.stomp?'stomp':'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
-  case'twhiff':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return'hit';case'mv':return F.pose||'lift';
-  case'fall':case'lifted':return'thrown';case'down':return F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
+  case'twhiff':case'hold':case'held':return F.dizzy||(F.st==='held'&&F.flash)?'hit':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
+  case'fall':case'lifted':return'thrown';case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':return F.L.fr&&F.L.fr.pinned?'pinned':'down';case'pin':return F.L.fr&&F.L.fr.cover?'cover':'down';case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?'tag':'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.

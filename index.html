@@ -58,9 +58,9 @@ a{color:var(--red)}
 <div id="scr" tabindex="0" aria-label="Game screen"><canvas id="game" width="384" height="224"></canvas></div>
 <div class="pad" id="pad">
 <button data-k="KeyA" aria-label="Left">◀</button><button data-k="KeyW" aria-label="Up">▲</button><button data-k="KeyS" aria-label="Down">▼</button><button data-k="KeyD" aria-label="Right">▶</button>
-<button class="act" data-k="KeyF">Strike</button><button class="act" data-k="KeyG">Grab</button><button class="act" data-k="KeyH">Run</button><button class="act" data-k="KeyR">Tag</button><button data-k="Escape">Pause</button>
+<button class="act" data-k="KeyF">Strike</button><button class="act" data-k="KeyG">Grab</button><button class="act" data-k="KeyH">Run</button><button class="act" data-k="KeyR">Tag</button><button data-k="Escape">Pause</button><button data-k="KeyQ">Menu</button>
 </div>
-<p class="keys">P1 <kbd>WASD</kbd> move · <kbd>F</kbd> strike · <kbd>G</kbd> grab · <kbd>H</kbd> run · <kbd>R</kbd> tag/taunt &nbsp;|&nbsp; P2 arrows · <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> <kbd>O</kbd> · <kbd>Esc</kbd> pause · <kbd>M</kbd> sound</p>
+<p class="keys">P1 <kbd>WASD</kbd> move · <kbd>F</kbd> strike · <kbd>G</kbd> grab · <kbd>H</kbd> run · <kbd>R</kbd> tag/taunt &nbsp;|&nbsp; P2 arrows · <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> <kbd>O</kbd> · <kbd>Esc</kbd> pause · <kbd>Q</kbd> menu · <kbd>M</kbd> sound</p>
 </div>
 <h2>Moves</h2>
 <div class="moves">
@@ -370,7 +370,7 @@ const MERGE={};for(const k in MAP1)MERGE[k]=MAP1[k].concat(MAP2[k]);
 const held=new Set(),vk=new Set();
 const isDown=c=>held.has(c)||vk.has(c);
 function readCtrl(map){const o={};for(const k in map)o[k]=map[k].some(isDown);return o}
-const GK=new Set(Object.values(MERGE).flat().concat(['Enter','Space','Escape']));
+const GK=new Set(Object.values(MERGE).flat().concat(['Enter','Space','Escape','KeyQ']));
 let engaged=false;const scr=document.getElementById('scr');
 addEventListener('keydown',e=>{if(e.code==='KeyM'){mute=!mute;return}if(engaged&&GK.has(e.code))e.preventDefault();au();held.add(e.code)});
 addEventListener('keyup',e=>held.delete(e.code));
@@ -545,9 +545,9 @@ function holdUpd(F,O){
  if(mt)doMove(F,O,mt);
 }
 function pinStart(F,O){set(F,'pin');set(O,'pinned');clampF(O);F.x=O.x+O.f*4;F.y=O.y+1;F.f=O.f;F.vx=F.vy=0;O.vx=O.vy=0;const cl=clampF(F);if(cl&&cl.x){F.x=O.x-O.f*4;clampF(F)}
- const hook=O.hp<O.max*.33;G.pin={a:F,b:O,t:0,n:0,m:0,hook,need:Math.ceil(Math.max(4,4+(100-O.hp)/8))+(hook?1:0),rate:.07+Math.random()*.05};snd('grab');pop(hook?'HOOKS THE LEG!':'PIN!',O.x,O.y-50,YL)}
+ const hook=O.hp<O.max*.33;G.pin={a:F,b:O,t:0,n:0,m:0,ref:0,rt:0,cy:48,hook,need:Math.ceil(Math.max(4,4+(100-O.hp)/8))+(hook?1:0),rate:.07+Math.random()*.05};snd('grab');pop(hook?'HOOKS THE LEG!':'PIN!',O.x,O.y-50,YL)}
 // roll-up: a surprise pin on an opponent who whiffed a grab or is showing off; fast count, easy to kick out of
-function rollUp(F,O){pinStart(F,O);const P=G.pin;P.roll=1;P.hook=0;P.need=Math.ceil(2+(100-O.hp)/25);G.msgT=0;pop('ROLL-UP!',O.x,O.y-50,YL);snd('swish')}
+function rollUp(F,O){pinStart(F,O);const P=G.pin;P.roll=1;P.cy=34;P.hook=0;P.need=Math.ceil(2+(100-O.hp)/25);G.msgT=0;pop('ROLL-UP!',O.x,O.y-50,YL);snd('swish')}
 function lockStep(){const L=G.lk;L.t++;
  for(const[X,rt]of[[L.a,L.ra],[L.b,L.rb]]){if(G.T[X.team].human){if(X.c.g&&!X.pc.g)X.mash++}else if(Math.random()<rt)X.mash++}
  // the pair sways toward whoever is behind on the mash, so you can see who is winning
@@ -581,7 +581,8 @@ function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
   if(P.roll){set(b,'down',16);b.escT=G.fr+14;set(a,'down',22);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
   if(P.n>=2){set(b,'down',34);b.koT=G.fr+14;b.exT=G.fr+34;set(a,'shock',46);a.vx=a.vy=0;a.x+=(a.x<b.x?-1:1)*18;clampF(a);a.f=a.x<b.x?1:-1;ban('NEAR FALL!',60);snd('kick');snd('cheer');G.hype=140;G.shake=2;return}
   set(b,'down',20);b.koT=G.fr+16;knock(a,a.x<b.x?-1:1,2.4);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
- if(P.t%(P.roll?34:48)===0){P.n++;G.cnt={n:P.n,t:36};snd('count');if(P.n>=3)win(a.team)}
+ // the count only runs once the referee is down beside them (see the referee in stepFight)
+ if(P.ref){P.rt++;if(P.rt%P.cy===0){P.n++;G.cnt={n:P.n,t:36};snd('count');dust(G.ref.x+G.ref.f*14,G.ref.y);G.shake=Math.max(G.shake,1);if(P.n>=3)win(a.team)}}
 }
 // end of match: the winning partner comes in, both winners walk to the referee in the middle, who raises their hands;
 // the losers get up and stand dejected near their corner. Uses 'handraised'/'dejected' (fighters) and 'raisehands'
@@ -719,22 +720,31 @@ function stepFight(){
   if(apronCall(P)){pop(['TAG ME!','TAG!','IN HERE!','HAND! HAND!'][(G.fr>>4)&3],Math.min(Math.max(P.x,48),336),Math.max(P.y-104,50),i?'#aef':'#fcd');P.callT=150}}
  // referee
  const R0=G.ref;let tx,ty;
- if(G.over&&G.over.t>=60){tx=CEL_X;ty=CEL_Y-1}else if(G.pin){tx=G.pin.b.x+(G.pin.b.x<192?40:-40);ty=G.pin.b.y-6}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
- const dd=Math.hypot(tx-R0.x,ty-R0.y);if(dd>2){R0.x+=(tx-R0.x)/dd*1.6;R0.y+=(ty-R0.y)/dd*1.2;R0.pose='walk'}else R0.pose=G.pin?((G.cnt&&G.cnt.t>26)?'countslap':'countup'):G.over?(G.over.t<70?'over':'point'):'idle';
- R0.f=((A2.x+B2.x)/2)>R0.x?1:-1;
+ if(G.over&&G.over.t>=60){tx=CEL_X;ty=CEL_Y-1}else if(G.pin){const P=G.pin,sd=-(Math.sign(P.a.x-P.b.x)||1);tx=P.b.x+sd*30;if(tx<XL+4||tx>XR-4)tx=P.b.x-sd*30;tx=Math.max(XL,Math.min(XR,tx));ty=Math.max(GY0,P.b.y-3)}else{const mx=(A2.x+B2.x)/2;tx=mx<192?300:90;ty=120}
+ const dd=Math.hypot(tx-R0.x,ty-R0.y),sp=G.pin?(G.pin.roll?4:3.2):1.6;
+ if(dd>2){const k=Math.min(1,dd/sp);R0.x+=(tx-R0.x)/dd*sp*k;R0.y+=(ty-R0.y)/dd*sp*.75*k;R0.pose=G.pin?'run':'walk'}
+ else if(G.pin){const P=G.pin;if(!P.ref){P.ref=1;P.rt=P.cy-22;pop('THE REF IS THERE!',R0.x,R0.y-118,'#fff')}
+  // kneel, raise the hand, bring it down on the count
+  const c=P.rt%P.cy;R0.pose=(P.n>0&&c<9)||c>=P.cy-4?'countslap':'countup'}
+ else R0.pose=G.over?(G.over.t<70?'over':'point'):'idle';
+ R0.f=G.pin?(G.pin.b.x>R0.x?1:-1):((A2.x+B2.x)/2)>R0.x?1:-1;
  if(celebReady()){R0.pose=LOOKS.ref.fr&&LOOKS.ref.fr.raisehands?'raisehands':'point';R0.f=(G.fr>>5)&1?1:-1}
  if(live){G.time--;if(G.time<=0){const w=A2.hp>=B2.hp?0:1;win(w);G.ban={s:'TIME!',t:120,big:true}}}
  if(G.over){const O=G.over;O.t++;if(O.t===60)celebStart(O.team);if(O.t>=60)celebStep(O);if(O.t>=330){G.scene='over';G.oT=0}}
 }
 function tickFx(){for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=p.gr||0;p.l--}G.fx=G.fx.filter(p=>p.l>0);for(const p of G.pops){p.y-=.4;p.l--}G.pops=G.pops.filter(p=>p.l>0)}
 function step(){
- G.fr++;Mp=M;M=readCtrl(MERGE);M.ok=isDown('Enter')||isDown('Space')||M.s;M.esc=isDown('Escape');
+ G.fr++;Mp=M;M=readCtrl(MERGE);M.ok=isDown('Enter')||isDown('Space')||M.s;M.esc=isDown('Escape');M.q=isDown('KeyQ');
  const e=k=>M[k]&&!Mp[k];
  if(G.scene==='title'){if(e('up')||e('down')){G.menu=(G.menu+(e('down')?1:2))%3;snd('sel')}if(e('ok')){snd('sel');if(G.menu===2)G.scene='how';else{G.mode=G.menu+1;startMatch()}}}
- else if(G.scene==='how'){if(e('ok')||e('esc')){G.scene='title';snd('sel')}}
- else if(G.scene==='ent')stepEnt(e('ok')||e('esc'));
- else if(G.scene==='fight'){if(e('esc'))G.pause=!G.pause;if(!G.pause)stepFight()}
- else if(G.scene==='over'){G.oT++;if(G.oT>50&&e('ok'))startMatch();if(e('esc'))G.scene='title'}
+ else if(G.scene==='how'){if(e('ok')||e('esc')||e('q')){G.scene='title';snd('sel')}}
+ else if(G.scene==='ent'){if(e('q')){G.scene='title';snd('sel')}else stepEnt(e('ok')||e('esc'))}
+ else if(G.scene==='fight'){
+  // pause menu: Esc pauses (RESUME selected), Q opens it with MAIN MENU selected; up/down to choose, Enter to confirm
+  if(e('esc')){G.pause=!G.pause;G.pm=0;snd('sel')}else if(e('q')){if(G.pause&&G.pm===1){G.scene='title';G.pause=false}else{G.pause=true;G.pm=1}snd('sel')}
+  else if(G.pause){if(e('up')||e('down')){G.pm^=1;snd('sel')}else if(e('ok')){snd('sel');if(G.pm)G.scene='title';G.pause=false}}
+  if(G.scene==='fight'&&!G.pause)stepFight()}
+ else if(G.scene==='over'){G.oT++;if(G.oT>50&&e('ok'))startMatch();if(e('esc')||e('q'))G.scene='title'}
  tickFx();
 }
 
@@ -834,7 +844,8 @@ function drawFight(){
   else if(G.time>300*60-480)h=K.s+' STRIKE · '+K.g+' GRAB · '+K.r+' RUN · '+K.t+' TAG';
   if(h)hints.push([h,F.team])}
  hints.forEach(([h,t],i)=>{const y=184-i*14;g.globalAlpha=.6;R(0,y-3,W,14,'#000');g.globalAlpha=1;otxt(h,192,y,8,hints.length>1?(t?'#aef':'#fcd'):'#fff','center')});
- if(G.pause){g.globalAlpha=.5;R(0,0,W,H,'#000');g.globalAlpha=1;otxt('PAUSED',192,100,16,'#fff','center')}
+ if(G.pause){g.globalAlpha=.5;R(0,0,W,H,'#000');g.globalAlpha=1;otxt('PAUSED',192,84,16,'#fff','center');
+  ['RESUME','MAIN MENU'].forEach((o,i)=>{const on=(G.pm|0)===i;otxt((on?'> ':'  ')+o,192,116+i*18,10,on?YL:'#fff','center')});otxt('ENTER TO CHOOSE',192,162,7,'#aab','center')}
 }
 function drawTitle(){
  g.drawImage(BGR,0,0);g.globalAlpha=.55;R(0,0,W,H,'#05060f');g.globalAlpha=1;

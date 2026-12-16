@@ -10,7 +10,7 @@ const APRON=[[24,216],[366,134]];
 const TEAMN=['THE DATA LAKE','TEAM MEDIUM RARE'];
 const DEF={
  erez:{hp:110,pow:3,spd:4,light:'BASS NECK SUPLEX',heavy:'DROP-D POWERBOMB',whip:'GROOVE WHIP',run:'FRETBOARD TACKLE',fin:'THE BASS DROP',taunt:'FUNK IT UP!',bass:1,set:1,hrana:'HURRICANRANA',dropk:'STANDING DROPKICK',snap:'SNAP SUPLEX',belly:'BELLY TO BELLY',ddt:'THE DROP-D DDT'},
- lahav:{hp:120,pow:5,spd:2,light:'SUNRISE BODYSLAM',heavy:'TAHINI DRIVER',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
+ lahav:{hp:120,pow:5,spd:4,light:'PITA ROLL',heavy:'FALAFEL SPIN',whip:'TRAIL TOSS',run:'BOULDER ROLL',fin:'THE TAHINI SPLASH',taunt:'TAHINI TIME!',splash:1},
  shahar:{hp:110,pow:4,spd:4,light:'SIDE B SUPLEX',heavy:'GRILL SLAM',whip:'SPIN THE RECORD',run:'SIDE B SPIN',fin:'THE MEDIUM RARE DROP',taunt:'DROP THE NEEDLE!',build:{at:[4,14,24,34],say:['*SCRATCH*','*SIZZLE*','*FLIP*','ORDER UP!'],sfx:'swish',c:'#ff8a3a',fx:'note'}},
  yair:{hp:115,pow:4,spd:3,light:'POWER CHORD CHOP',heavy:'THE AMP STACK SLAM',whip:'FEEDBACK LOOP',run:'STAGE DIVE TACKLE',fin:'IMAGINE',taunt:'ARE YOU READY TO ROCK?!',build:{at:[4,14,24,34],say:['CLOSE YOUR EYES...','PICTURE THIS...','NOW IMAGINE...','IMAGINE!'],sfx:'cheer',c:'#ffb347',fx:'note'}},
 };
@@ -232,17 +232,17 @@ function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f
 // Each entry: [name, kind]. Kinds share one animation each; a fighter's sheet B frames gr1a..gr4b (tier, beat)
 // replace the stand-in poses, and the victim uses sheet V frames (flipped, heldflat, heldup, shoulders, slammed,
 // headdrop) when present. Erez keeps his own tiered set (W.D.set).
-const GRAP={lahav:[['SUNRISE BODYSLAM','slam'],['THE HUMMUS HUG','hug'],['PITA PRESS','press'],['TAHINI DRIVER','driver']],
+const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL SPIN','tornado'],['THE SESAME DESTROYER','destroyer']],
  shahar:[['FLIP THE PATTY','toss'],['SIDE B SUPLEX','suplex'],['GRILL SLAM','slam'],['WELL DONE','bomb']],
  yair:[['ROADIE TOSS','toss'],['FEEDBACK SUPLEX','suplex'],['THE AMP STACK SLAM','slam'],['HEADLINER','bomb']]};
-const GDUR={toss:48,slam:52,suplex:52,press:58,hug:52,bomb:60,driver:62};
+const GDUR={toss:48,slam:52,suplex:52,press:58,hug:52,bomb:60,driver:62,armdrag:44,scissors:50,tornado:54,destroyer:60};
 function grapTier(L,mt){const r=L.hp/L.max;return r>.66?0:r>.33?(mt==='heavy'?2:1):3}
 // the names a hold would do right now, for the hint line: [F, FWD+F]
 function grapNames(W,L){const G2=GRAP[W.k];if(G2)return[G2[grapTier(L,'light')][0],G2[grapTier(L,'heavy')][0]];
  if(W.D.set){const r=L.hp/L.max,m=r>.66?['dropk','hrana']:r>.33?['snap','belly']:['ddt','ddt'];return m.map(k=>W.D[k])}return[W.D.light,W.D.heavy]}
 function doMove(W,L,mt){
  if(GRAP[W.k]&&(mt==='light'||mt==='heavy')){const i=grapTier(L,mt),[nm,kind]=GRAP[W.k][i];
-  set(W,'mv',GDUR[kind]);W.mt='g';W.gk=kind;W.gi=i;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
+  set(W,'mv',GDUR[kind]);W.mt='g';W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
   ban(nm+'!',60);snd('grab');return}
  if(W.D.set&&(mt==='light'||mt==='heavy')){const r=L.hp/L.max;mt=r>.66?(mt==='light'?'dropk':'hrana'):r>.33?(mt==='light'?'snap':'belly'):'ddt'}
  const nm=W.D[mt];
@@ -268,6 +268,11 @@ function moveUpd(W,L){
    case'press':if(t<20){W.pose=pa('a','lift');lift(4,Math.min(70,t*4),'heldflat')}else if(t<30){W.pose=pa('a','lift');lift(4,70+Math.sin((t-20)*.6)*3,'heldflat')}else if(t<36){W.pose=pa('b','lift');lift(4+(t-30)*7,70-(t-30)*12,'heldflat')}else if(t===36)impact(d,W.x+f*46,big);else W.pose=t<46?pa('b','idle'):'idle';break;
    case'hug':if(t<20){W.pose=pa('a','grab');hold(14,Math.min(18,t*1.5));L.vp='heldflat'}else if(t<30){const a=(t-20)/10;W.pose=pa('b','lift');arc(a,14,-40,30);L.vp='heldflat'}else if(t===30)impact(d,W.x-f*44,big);else W.pose=t<42?pa('b','down'):'idle';break;
    case'bomb':if(t<18){W.pose=pa('a','lift');lift(14-t*.8,Math.min(60,t*4),'shoulders')}else if(t<30){W.pose=pa('a','lift');lift(0,60,'shoulders')}else if(t<36){W.pose=pa('b','lift');lift((t-30)*6,60-(t-30)*10,'slammed')}else if(t===36){impact(d,W.x+f*36,big);if(big)G.hs=12}else W.pose=t<48?pa('b','idle'):'idle';break;
+   // lucha moves (three beats: a start, b middle, c finish)
+   case'armdrag':if(t<8){W.pose=pa('a','grab');hold(20)}else if(t<22){const a=(t-8)/14;W.pose=pa('b','lift');W.z=Math.sin(a*Math.PI)*14;arc(a,20,50,30);L.vp='flipped'}else if(t===22){W.z=0;impact(d,W.x+f*52,big)}else W.pose=t<34?pa('c','down'):'idle';break;
+   case'scissors':if(t<8){W.pose=pa('a','lift');W.z=t*5;hold(22)}else if(t<22){const a=(t-8)/14;W.pose=pa('b','thrown');W.z=40*(1-a*a);arc(a,22,56,34);L.vp='flipped'}else if(t===22){W.z=0;impact(d,W.x+f*58,big)}else W.pose=t<34?pa('c','down'):'idle';break;
+   case'tornado':{const g=W.gf;if(t<10){W.f=g;W.pose=pa('a','grab');hold(20)}else if(t<24){const a=(t-10)/14;W.f=((t>>2)&1)?-g:g;W.pose=pa('b','thrown');W.z=Math.sin(a*Math.PI)*24;L.st='held';L.x=W.x+g*20;L.y=W.y+.5;L.z=0;L.vp=t>=18?'headdrop':null}else if(t===24){W.f=g;W.z=0;L.f=g;impact(d,W.x+g*24,big)}else{W.f=g;W.pose=t<40?pa('c','down'):'idle'}break}
+   case'destroyer':if(t<12){W.pose=pa('a','lift');W.z=t*2.5;hold(18)}else if(t<28){const a=(t-12)/16;W.pose=pa('b','thrown');W.z=30+Math.sin(a*Math.PI)*30;L.st='lifted';L.x=W.x+f*(18-a*12);L.y=W.y+.5;L.z=W.z*.6;L.vp=a<.6?'heldup':'headdrop'}else if(t===28){W.z=0;impact(d,W.x+f*14,big);if(big)G.hs=12}else W.pose=t<44?pa('c','down'):'idle';break;
    case'driver':if(t<20){W.pose=pa('a','lift');lift(12,Math.min(46,t*3),'heldup')}else if(t<34){W.pose=pa('a','lift');lift(12,46,'heldup')}else if(t<40){W.pose=pa('b','down');lift(12+(t-34)*2,46-(t-34)*8,'headdrop')}else if(t===40){impact(d,W.x+f*26,big);if(big)G.hs=12}else W.pose=t<52?pa('b','down'):'idle';break;
   }
   end();return}

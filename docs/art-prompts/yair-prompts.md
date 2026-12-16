@@ -21,30 +21,34 @@ Attach Yair's reference sprite, paste the prompt and the negative prompt. Do the
 | G | hold | LULLABY (sleeper) | sleepered |
 
 ## Sheet B: grapple and slams
-Slots 1-2 lock-up and facelock, then his moves by the opponent's health.
+Poses 1-4 are the lock-up set (the same for everyone), then two beats (start, finish) for each move by the opponent's health.
 Save as: `yair_B.png`
 
 **Prompt:**
 ```
 16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
-Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+Pure flat #00FF00 green background. 1800x1000. Exactly 12 separate poses in 2 rows of 6, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
 
 Top row, left to right:
-1. LOCK-UP: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, head down beside the opponent's head, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
-2. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
-3. ROADIE TOSS: hip out, arm around an invisible waist, twisting to throw.
-4. follow-through, arm sweeping forward.
-5. FEEDBACK SUPLEX lift: arms locked around an invisible waist, lifting overhead.
+1. LOCK-UP, EVEN: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
+2. LOCK-UP, WINNING (on top): same grip, standing taller and leaning over the invisible opponent, pushing him down and back, back leg straight and driving, confident gritted teeth.
+3. LOCK-UP, LOSING (underneath): same grip, bent backward and pushed lower, knees buckling, leaning back on his heels, straining face.
+4. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
+5. ROADIE TOSS start: hip out, arm around an invisible waist, twisting to throw.
+6. ROADIE TOSS finish: follow-through, arm sweeping forward.
 Bottom row, left to right:
-6. falling backward, arms locked overhead.
-7. AMP STACK SLAM carry: holding an invisible body upside down against his chest and shoulder.
-8. falling forward, arms driving down.
-9. HEADLINER: arms raised holding the legs of an invisible person on his shoulders, head thrown back.
-10. dropped to both knees, arms driving down.
+7. FEEDBACK SUPLEX start: arms locked around an invisible waist, lifting it overhead.
+8. FEEDBACK SUPLEX finish: falling backward, arms locked overhead.
+9. AMP STACK SLAM start: holding an invisible body upside down against his chest and shoulder.
+10. AMP STACK SLAM finish: falling forward, arms driving down.
+11. HEADLINER start: arms raised holding the legs of an invisible person sitting on his shoulders, head thrown back.
+12. HEADLINER finish: dropped to both knees, arms driving down.
 ```
 **Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr2a,gr2b,gr3a,gr3b,gr4a,gr4b`
 
 ## Sheet E: opponent down (head and legs)
 Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.

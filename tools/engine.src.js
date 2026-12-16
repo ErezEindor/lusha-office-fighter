@@ -332,7 +332,26 @@ function lockStep(){const L=G.lk;L.t++;
  if(L.t%12===0&&Math.abs(lead)>=2)G.shake=Math.max(G.shake,1);
  if(L.t>=60){const sa=L.a.mash*(1+L.a.D.pow*.1),sb=L.b.mash*(1+L.b.D.pow*.1);const w=sa>=sb?L.a:L.b,l=w===L.a?L.b:L.a;G.lk=null;set(w,'hold',45);set(l,'held');snd('grab')}
 }
+// pin break-up: the pinned fighter's partner ducks in from the apron, runs over and knocks the pinner off,
+// then goes back to the apron. A human calls it with the TAG key while pinned; the CPU calls it by itself.
+const SAVE_ST=new Set(['savein','save','savehit','saveback']);
+function saveEntry(i){const[cx,cy]=CORNER[i];return[cx+(i?-14:14),cy+(i?6:-6)]}
+function trySave(i){const P=partner(i),T=G.T[i];if(!G.pin||P.st!=='apron'||(T.saveT||0)>G.fr)return false;
+ const[ex,ey]=saveEntry(i);set(P,'savein',ROPE_T);P.sx=P.x;P.sy=P.y;P.tx=ex;P.ty=ey;P.vx=P.vy=P.z=0;P.f=i?-1:1;T.saveT=G.fr+600;
+ pop(['I GOT YOU!','HOLD ON!','NOT TODAY!'][(G.fr>>3)%3],Math.min(Math.max(P.x,48),336),Math.max(P.y-104,50),i?'#aef':'#fcd');snd('rope');return true}
+function saveStep(i){const P=partner(i);if(!SAVE_ST.has(P.st))return;P.t++;
+ const toward=(tx,ty,sp)=>{const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);if(d>sp){P.x+=dx/d*sp;P.y+=dy/d*sp*.75}else{P.x=tx;P.y=ty}if(Math.abs(dx)>2)P.f=dx>0?1:-1;clampF(P);return d<=sp};
+ if(P.st==='savein'){if(ropeStep(P))set(P,'save');return}
+ if(P.st==='save'){const a=G.pin&&G.pin.b.team===i?G.pin.a:null;if(!a||G.over){set(P,'saveback');return}
+  toward(a.x-(a.x>P.x?18:-18),a.y,3.2);
+  if(Math.abs(a.x-P.x)<24&&Math.abs(a.y-P.y)<12){const b=G.pin.b;G.pin=null;G.cnt=null;set(b,'down',24);knock(a,a.x<P.x?-1:1,2.4);a.hp=Math.max(1,a.hp-6);
+   ban('SAVE!',60);snd('kick');snd('cheer');G.hype=140;G.shake=2;G.hs=6;ring(a.x,a.y-30,'#fff');set(P,'savehit',16)}
+  else if(P.t>150)set(P,'saveback');return}
+ if(P.st==='savehit'){if(P.t>=16)set(P,'saveback');return}
+ if(P.st==='saveback'){const[ex,ey]=saveEntry(i);if(toward(ex,ey,2.6)){set(P,'stepout',ROPE_T);P.sx=P.x;P.sy=P.y;P.tx=APRON[i][0];P.ty=APRON[i][1];P.f=i?1:-1;P.callT=120}}
+}
 function pinStep(){const P=G.pin,a=P.a,b=P.b;P.t++;
+ if(G.T[b.team].human?(b.c.t&&!b.pc.t):(P.n>=1&&b.hp<b.max*.5&&Math.random()<.02))trySave(b.team);
  if(G.T[b.team].human){for(const k of['s','g','r'])if(b.c[k]&&!b.pc[k])P.m++}else if(Math.random()<P.rate)P.m++;
  if(P.m>=P.need){G.pin=null;
   if(P.roll){set(b,'down',16);b.escT=G.fr+14;set(a,'down',22);ban('KICK-OUT!',50);snd('kick');G.hype=60;return}
@@ -468,6 +487,7 @@ function stepFight(){
  if(G.pin)pinStep();
  const A2=legal(0),B2=legal(1);
  if(STANDING(A2)&&STANDING(B2)&&Math.abs(A2.x-B2.x)<24&&Math.abs(A2.y-B2.y)<10){const o=(24-Math.abs(A2.x-B2.x))/2*(B2.x>=A2.x?1:-1);A2.x-=o;B2.x+=o;clampF(A2);clampF(B2)}
+ for(const i of[0,1])saveStep(i);
  for(const i of[0,1]){const P=partner(i);if(P.st==='stepout'){P.t++;if(ropeStep(P)){set(P,'apron');P.f=i?-1:1}}}
  for(const i of[0,1]){const P=partner(i);if(P.hp<P.max*.6)P.hp=Math.min(P.max*.6,P.hp+1/60);if(P.lag>P.hp)P.lag=P.hp;if(P.lag<P.hp)P.lag=P.hp}
  if(live)for(const i of[0,1]){const P=partner(i);if(P.st!=='apron')continue;if(P.callT>0){P.callT--;continue}
@@ -506,7 +526,7 @@ function fpose(F){
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.vp&&r[F.vp])return F.vp;if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
   case'twhiff':return F.dizzy?'hit':'grab';case'hold':return F.dizzy?'hit':F.L.fr&&F.L.fr.facelock?'facelock':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
-  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':{const r=F.L.fr||{};return F.vp&&r[F.vp]?F.vp:r.heldflat?'heldflat':'thrown'}case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.escT>G.fr&&F.L.fr&&F.L.fr.rollescape?'rollescape':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.exT>G.fr&&F.L.fr&&F.L.fr.exhausted?'exhausted':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':{const r=F.L.fr||{};return G.pin&&G.pin.roll&&r.rolledup?'rolledup':r.pinned?'pinned':'down'}case'pin':{const r=F.L.fr||{},P=G.pin;return P&&P.roll&&r.rollup?'rollup':P&&P.hook&&r.coverhook?'coverhook':r.cover?'cover':'down'}case'shock':{const r=F.L.fr||{};return F.t>=22&&r.argue?'argue':r.shocked?'shocked':'idle'}case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?(F.L.fr&&F.L.fr.reach?'reach':'tag'):'idle'}
+  case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':{const r=F.L.fr||{};return F.vp&&r[F.vp]?F.vp:r.heldflat?'heldflat':'thrown'}case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.escT>G.fr&&F.L.fr&&F.L.fr.rollescape?'rollescape':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.exT>G.fr&&F.L.fr&&F.L.fr.exhausted?'exhausted':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':{const r=F.L.fr||{};return G.pin&&G.pin.roll&&r.rolledup?'rolledup':r.pinned?'pinned':'down'}case'pin':{const r=F.L.fr||{},P=G.pin;return P&&P.roll&&r.rollup?'rollup':P&&P.hook&&r.coverhook?'coverhook':r.cover?'cover':'down'}case'shock':{const r=F.L.fr||{};return F.t>=22&&r.argue?'argue':r.shocked?'shocked':'idle'}case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'savein':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'save':case'saveback':return'run';case'savehit':return F.L.fr&&F.L.fr.stomp?'stomp':'kick';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?(F.L.fr&&F.L.fr.reach?'reach':'tag'):'idle'}
 }
 // partner on the apron: holds the top rope, reaches out for the tag when the legal partner is near the corner,
 // urges them on when they are in trouble, and cheers on big moments. Uses 'apron'/'tag' frames when an atlas has them.
@@ -547,7 +567,7 @@ function drawFight(){
  if(G.hype>0){const bb=(G.fr>>2)&1?2:1;g.drawImage(BGR,0,26,W,36,SX,26-bb+SY,W,36)}
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win'){drawFighter(P1);if(P1.st==='apron')g.drawImage(BRSIDE,SX,SY)}
  const UP=new Set(['climb','perch']),onPost=F=>UP.has(F.st)||(F.st==='dive'&&F.t<8);
- const inRing=[legal(0),legal(1)];for(const i of[0,1])if(partner(i).st==='celebrate'||partner(i).st==='stepout')inRing.push(partner(i));
+ const inRing=[legal(0),legal(1)];for(const i of[0,1])if(partner(i).st==='celebrate'||partner(i).st==='stepout'||SAVE_ST.has(partner(i).st))inRing.push(partner(i));
  const ents=inRing.filter(F=>!onPost(F)).map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
@@ -574,7 +594,7 @@ function drawFight(){
   const[cx,cy]=CORNER[F.team],nearC=Math.hypot(F.x-cx,(F.y-cy)*1.4)<40,P=T.f[1-T.legal],free=F.st==='idle'||F.st==='walk'||F.st==='run';let h='';
   if(G.lk&&(G.lk.a===F||G.lk.b===F))h='MASH '+K.g+' TO WIN THE TIE-UP!';
   else if(F.st==='hold'){const[n1,n2]=grapNames(F,O);h=K.s+' '+n1+(n2!==n1?' · FWD+'+K.s+' '+n2:'')+' · BACK+'+K.s+' ROPES'+(F.meter>=100?' · '+K.t+' FINISH':'')}
-  else if(F.st==='pinned')h='MASH '+K.s+' '+K.g+' '+K.r+' TO KICK OUT!';
+  else if(F.st==='pinned')h='MASH '+K.s+' '+K.g+' '+K.r+' TO KICK OUT'+(partner(F.team).st==='apron'&&(T.saveT||0)<=G.fr?' · '+K.t+' PARTNER':'!');
   else if(O.st==='down'&&Math.abs(O.x-F.x)<50&&Math.abs(O.y-F.y)<18)h=K.g+' PIN · '+K.s+' STOMP';
   else if(O.st==='whipped'&&O.rb)h=K.s+' NOW! HIT THEM OFF THE ROPES';
   else if(F.st==='perch')h=K.s+' TO DIVE!'+(O.st==='down'?' (ELBOW DROP)':' (CROSSBODY)');

@@ -115,7 +115,10 @@ function runMatch(seed) {
     if (G.over) continue;                               // win poses and the loser staying down are fine
     for (const i of [0, 1]) {
       const T = G.T[i], F = T.f[T.legal], P = T.f[1 - T.legal];
-      if (P.st !== 'apron' && P.st !== 'stepout') return fail(fr, `partner ${P.k} is not on the apron (st=${P.st})`);
+      if (!['apron', 'stepout', 'savein', 'save', 'savehit', 'saveback'].includes(P.st)) return fail(fr, `partner ${P.k} is not on the apron (st=${P.st})`);
+      // a partner breaking up a pin must get back to the apron
+      { const pv = inState.get(P), m = pv && ['savein', 'save', 'savehit', 'saveback'].includes(P.st) ? pv[1] + 1 : 0; inState.set(P, [P.st, m]); if (m > 260) return fail(fr, `partner ${P.k} never got back from a save (st=${P.st})`) }
+      if (P.st !== 'apron' && P.st !== 'stepout' && (P.x < XL - 0.01 || P.x > XR + 0.01 || P.y < GY0 - 0.01 || P.y > GY1 + 0.01) && P.st !== 'savein') return fail(fr, `partner ${P.k} outside the ring floor during a save`);
       // ring floor; corner climbs (Lahav's splash, top-rope moves) stay inside these bounds, height is z
       if (F.st === 'apron') return fail(fr, `legal fighter ${F.k} is on the apron`);
       if (F.st === 'stepin') continue;                    // ducking through the ropes from the apron after a tag

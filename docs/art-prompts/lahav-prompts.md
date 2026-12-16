@@ -4,10 +4,10 @@ Attach Lahav's reference sprite, paste the prompt and the negative prompt. Do th
 ## His moves
 | Sheet | Slot | Move | Victim (V) |
 |---|---|---|---|
-| B | healthy | SUNRISE BODYSLAM | held flat, slammed |
-| B | hurt STRIKE | THE HUMMUS HUG (bear hug, belly-to-belly) | held flat, slammed |
-| B | hurt GRAB | PITA PRESS (overhead press slam) | held flat, slammed |
-| B | weak | TAHINI DRIVER (sit-out driver) | held upside down, head drop |
+| B | healthy | PITA ROLL (arm drag) | flipped |
+| B | hurt STRIKE | TAHINI TWIST (headscissors takedown) | flipped |
+| B | hurt GRAB | FALAFEL SPIN (tornado DDT) | head drop |
+| B | weak | THE SESAME DESTROYER (flip piledriver) | held upside down, head drop |
 | E | head STRIKE | BELLY FLOP | down |
 | E | head GRAB | THE CAMEL TRAIL (camel clutch) | camel clutch |
 | E | legs STRIKE | BOULDER DROP (seated drop) | down |
@@ -21,30 +21,38 @@ Attach Lahav's reference sprite, paste the prompt and the negative prompt. Do th
 | G | hold | THE BIG SQUEEZE (waistlock) | waistlocked |
 
 ## Sheet B: grapple and slams
-Slots 1-2 lock-up and facelock, then his moves by the opponent's health.
+Lahav fights like a lucha libre high-flyer. Poses 1-4 are the lock-up set, then three beats (start, middle, finish) for each move by the opponent's health, because flips need the middle frame.
 Save as: `lahav_B.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
-Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
+Pure flat #00FF00 green background. 2000x1000. Exactly 16 separate poses in 2 rows of 8, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
-No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
+No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands. No mask.
 
 Top row, left to right:
-1. LOCK-UP: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, head down beside the opponent's head, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
-2. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
-3. SUNRISE BODYSLAM lift: lifting an invisible body sideways across his chest, legs braced.
-4. slamming it down in front of him, bent forward.
-5. HUMMUS HUG: arms locked tight around an invisible body chest to chest, lifting it, smiling.
+1. LOCK-UP, EVEN: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
+2. LOCK-UP, WINNING (on top): same grip, standing taller and leaning over the invisible opponent, pushing him down and back, back leg straight and driving, confident gritted teeth.
+3. LOCK-UP, LOSING (underneath): same grip, bent backward and pushed lower, knees buckling, leaning back on his heels, straining face.
+4. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
+5. ARM DRAG start: both hands gripping an invisible arm at shoulder height, stepping in, body starting to turn.
+6. ARM DRAG middle: mid-spin in the air, body sideways and horizontal, hands still gripping the invisible arm.
+7. ARM DRAG finish: landed kneeling on one knee, one arm extended forward low.
+8. HEADSCISSORS start: leaping up toward the right, knees drawn up high, arms reaching forward.
 Bottom row, left to right:
-6. falling backward, still hugging.
-7. PITA PRESS: arms locked straight overhead holding an invisible body flat above him.
-8. throwing it down forward, arms driving down.
-9. TAHINI DRIVER: holding an invisible body upside down against his chest, arms around its waist.
-10. dropped to a sitting position, legs spread, arms still locked.
+9. HEADSCISSORS middle: airborne and horizontal at head height, legs scissored tightly around an invisible head, arms reaching down.
+10. HEADSCISSORS finish: cartwheeling sideways upside down, one hand touching down, legs whipping over.
+11. TORNADO DDT start: one arm hooked around an invisible head at shoulder height, jumping up and swinging his legs out to the side.
+12. TORNADO DDT middle: airborne, spinning around horizontally at shoulder height, arm still hooked, legs wide.
+13. TORNADO DDT finish: flat on his back, arm locked tight around an invisible head at the floor.
+14. FLIP PILEDRIVER start: jumping up and forward, legs wrapping around an invisible head at chest height.
+15. FLIP PILEDRIVER middle: fully upside down in mid-air at the top of a front flip, legs locked around the invisible head.
+16. FLIP PILEDRIVER finish: sitting on the mat, legs locked straight forward together, leaning back on his hands.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, mask, cape, props, instrument, text, numbers, labels, ground, shadow, motion lines, green`
+
+Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr1c,gr2a,gr2b,gr2c,gr3a,gr3b,gr3c,gr4a,gr4b,gr4c`
 
 ## Sheet E: opponent down (head and legs)
 Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.

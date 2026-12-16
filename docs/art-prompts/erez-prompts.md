@@ -21,30 +21,25 @@ Attach Erez's reference sprite, paste the prompt and the negative prompt. Do the
 | G | hold | SLOW JAM (sleeper) | sleepered |
 
 ## Sheet B: grapple and slams
-Slots 1-2 lock-up and facelock, then his moves by the opponent's health.
+Erez already has frames for all four of his grapple moves (Hurricanrana, Snap Suplex, Belly to Belly, Drop-D DDT), so his Sheet B is just the lock-up set.
 Save as: `erez_B.png`
 
 **Prompt:**
 ```
 16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
-Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
+Pure flat #00FF00 green background. 1600x500. Exactly 4 separate poses in 1 row of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
 
-Top row, left to right:
-1. LOCK-UP: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, head down beside the opponent's head, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
-2. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
-3. HURRICANRANA start: leaping up, legs scissored around an invisible head at shoulder height, arms out.
-4. HURRICANRANA flip: upside down mid-flip, legs still scissored, hands reaching for the mat.
-5. SNAP SUPLEX lift: arms locked around an invisible waist, lifting fast, leaning back.
-Bottom row, left to right:
-6. SNAP SUPLEX fall: falling backward fast, arms locked overhead.
-7. BELLY TO BELLY lift: chest to chest, arms locked around an invisible waist, lifting, knees bent.
-8. BELLY TO BELLY throw: twisting backward, arms releasing over his shoulder.
-9. DDT set-up: arm locked around an invisible head at his hip, other arm up.
-10. DDT drop: falling backward, arm still locked, legs kicking up.
+Left to right:
+1. LOCK-UP, EVEN: collar-and-elbow tie-up with an invisible opponent in front of him: leaning forward, right hand gripping behind the neck at head height, left hand gripping the elbow at chest height, knees bent, straining.
+2. LOCK-UP, WINNING (on top): same grip, standing taller and leaning over the invisible opponent, pushing him down and back, back leg straight and driving, confident gritted teeth.
+3. LOCK-UP, LOSING (underneath): same grip, bent backward and pushed lower, knees buckling, leaning back on his heels, straining face.
+4. FRONT FACELOCK: standing tall, one arm wrapped down around the head of an invisible opponent bent over in front of him at waist height, forearm under the chin, other hand pressing on the opponent's back.
 ```
 **Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock`
 
 ## Sheet E: opponent down (head and legs)
 Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.

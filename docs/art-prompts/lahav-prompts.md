@@ -156,3 +156,30 @@ Bottom row, left to right:
 ```
 **Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
 
+
+## Strip test: PITA ROLL (arm drag), Lahav and Shahar together
+A test of the smoother format: one move as 8 frames in one image, both fighters drawn together so their hands and bodies really touch. If it looks right in the game, the key moves move to this format, one fighter at a time. Attach two images: Lahav's sprite and Shahar's sprite.
+Save as: `lahav_pita_vs_shahar.png`
+
+**Prompt:**
+```
+16-bit HD pixel art animation strip in the exact style of the two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Side view, full body.
+The man from the first attachment (dark navy shirt, kippah) is the ATTACKER, an agile lucha libre high-flyer. The man from the second attachment is the OPPONENT.
+Pure flat #00FF00 green background. 2000x1000. Exactly 8 frames in 2 rows of 4, each frame in its own equal 500x500 cell, frames never touching.
+This is ONE continuous arm drag, frame by frame, like a classic 16-bit arcade wrestling game: smooth small steps between frames, the camera never moves, both men stay exactly the same size in every frame, and both stand on the same invisible floor line at the same height in every frame. The attacker starts in the left half of each cell, the opponent in the right half.
+No ground, no shadow, no motion lines, no effects, no text, no labels, no numbers, no green on the characters. No props, no instruments, nothing on the back. No mask.
+
+Top row, left to right:
+1. Both standing face to face, close. The attacker (facing right) grabs the opponent's near arm at the wrist and elbow with both hands. The opponent (facing left) leans in, surprised.
+2. The attacker steps in and turns his hip into the opponent, pulling the arm across his own chest. The opponent is pulled forward onto his toes, off balance.
+3. The attacker jumps and starts a sideways cartwheel, body tilted 45 degrees, still holding the arm. The opponent's feet leave the floor, his body tipping forward over the attacker.
+4. The attacker is horizontal in the air at hip height, mid-spin. The opponent is flipping over him: legs flying up behind, head going down, about halfway round.
+Bottom row, left to right:
+5. The opponent is upside down at the top of the flip, directly above the attacker, who is still sideways in the air holding the arm.
+6. The opponent comes down on his back toward the floor on the right. The attacker lands on his knees, still holding the arm.
+7. Impact: the opponent lies flat on his back on the floor on the right, arms out. The attacker kneels on one knee next to him and lets go of the arm.
+8. The attacker springs up into a low crouch, facing right, ready. The opponent still lies flat on his back.
+```
+**Negative prompt:** `third person, referee, crowd, ring, ropes, mask, props, instrument, text, numbers, labels, ground, shadow, motion lines, speed lines, green, different sizes between frames`
+
+Frame names (for cutting, in order): `pita1,pita2,pita3,pita4,pita5,pita6,pita7,pita8`

@@ -26,7 +26,7 @@ Save as: `lahav_B.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
 Pure flat #00FF00 green background. 2000x1000. Exactly 16 separate poses in 2 rows of 8, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands. No mask.
@@ -50,7 +50,7 @@ Bottom row, left to right:
 15. FLIP PILEDRIVER middle: fully upside down in mid-air at the top of a front flip, legs locked around the invisible head.
 16. FLIP PILEDRIVER finish: sitting on the mat, legs locked straight forward together, leaning back on his hands.
 ```
-**Negative prompt:** `second character, opponent, mask, cape, props, instrument, text, numbers, labels, ground, shadow, motion lines, green`
+**Negative prompt:** `second character, opponent, mask, cape, props, instrument, text, numbers, labels, ground, shadow, motion lines, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr1c,gr2a,gr2b,gr2c,gr3a,gr3b,gr3c,gr4a,gr4b,gr4c`
 
@@ -60,7 +60,7 @@ Save as: `lahav_E.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -69,7 +69,7 @@ Top row, left to right:
 1. BELLY FLOP: jumping up, belly forward, arms spread.
 2. landed belly-down, flat, arms out.
 3. THE CAMEL TRAIL: sitting on an invisible back, hands locked under a chin, leaning back.
-4. leaning further back, grinning.
+4. leaning further back, straining.
 5. BOULDER DROP: jumping, curled up, about to sit down.
 Bottom row, left to right:
 6. landed sitting, arms raised.
@@ -78,7 +78,7 @@ Bottom row, left to right:
 9. pulling an invisible opponent up by both wrists.
 10. dragging an invisible opponent by the ankles, walking backward to the LEFT.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet F: running attacks
 Slot 1 hitting the ropes, 2-5 opponent standing, 6-9 opponent down, 10 missed.
@@ -86,7 +86,7 @@ Save as: `lahav_F.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -104,7 +104,7 @@ Bottom row, left to right:
 9. landed on his back, laughing.
 10. stumbling forward off balance, arms windmilling.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, ropes, speed lines`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, ropes, speed lines, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet G: behind the opponent (8 poses)
 Waistlock, his two moves from behind, his hold, a shove.
@@ -112,7 +112,7 @@ Save as: `lahav_G.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 8 separate poses in 2 rows of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -128,7 +128,7 @@ Bottom row, left to right:
 7. squeezing harder, shaking side to side.
 8. shoving forward with both palms.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet H: taunts and finisher
 3 taunts, then his finisher beat by beat.
@@ -136,7 +136,7 @@ Save as: `lahav_H.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -145,7 +145,7 @@ Top row, left to right:
 1. TAUNT: double-bicep flex, beaming.
 2. TAUNT: patting his belly with both hands, laughing ("TAHINI TIME!").
 3. TAUNT: pounding his chest with both fists, roaring happily.
-4. FINISHER SIGNAL: patting his belly, then pointing up to the top rope, big grin.
+4. FINISHER SIGNAL: patting his belly, then pointing up to the top rope, confident look.
 5. standing tall on the top rope (no rope drawn), arms raised wide to the crowd.
 Bottom row, left to right:
 6. leaping off, airborne, arms spread, belly forward.
@@ -154,7 +154,7 @@ Bottom row, left to right:
 9. rolling off onto his side, laughing.
 10. sitting up, thumbs up to the crowd.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 
 ## Strip test: PITA ROLL (arm drag), Lahav and Shahar together
@@ -163,7 +163,7 @@ Save as: `lahav_pita_vs_shahar.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art animation strip in the exact style of the two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Side view, full body.
+16-bit HD pixel art animation strip in the exact style of the two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, full body.
 The man from the first attachment (dark navy shirt, kippah) is the ATTACKER, an agile lucha libre high-flyer. The man from the second attachment is the OPPONENT.
 Pure flat #00FF00 green background. 2000x1000. Exactly 8 frames in 2 rows of 4, each frame in its own equal 500x500 cell, frames never touching.
 This is ONE continuous arm drag, frame by frame, like a classic 16-bit arcade wrestling game: smooth small steps between frames, the camera never moves, both men stay exactly the same size in every frame, and both stand on the same invisible floor line at the same height in every frame. The attacker starts in the left half of each cell, the opponent in the right half.
@@ -180,6 +180,6 @@ Bottom row, left to right:
 7. Impact: the opponent lies flat on his back on the floor on the right, arms out. The attacker kneels on one knee next to him and lets go of the arm.
 8. The attacker springs up into a low crouch, facing right, ready. The opponent still lies flat on his back.
 ```
-**Negative prompt:** `third person, referee, crowd, ring, ropes, mask, props, instrument, text, numbers, labels, ground, shadow, motion lines, speed lines, green, different sizes between frames`
+**Negative prompt:** `third person, referee, crowd, ring, ropes, mask, props, instrument, text, numbers, labels, ground, shadow, motion lines, speed lines, green, different sizes between frames, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 Frame names (for cutting, in order): `pita1,pita2,pita3,pita4,pita5,pita6,pita7,pita8`

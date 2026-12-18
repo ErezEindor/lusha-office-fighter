@@ -26,7 +26,7 @@ Save as: `yair_B.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1800x1000. Exactly 12 separate poses in 2 rows of 6, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -46,7 +46,7 @@ Bottom row, left to right:
 11. HEADLINER start: arms raised holding the legs of an invisible person sitting on his shoulders, head thrown back.
 12. HEADLINER finish: dropped to both knees, arms driving down.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr2a,gr2b,gr3a,gr3b,gr4a,gr4b`
 
@@ -56,7 +56,7 @@ Save as: `yair_E.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -74,7 +74,7 @@ Bottom row, left to right:
 9. pulling an invisible opponent up by both wrists.
 10. dragging an invisible opponent by the ankles, walking backward to the LEFT.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet F: running attacks
 Slot 1 hitting the ropes, 2-5 opponent standing, 6-9 opponent down, 10 missed.
@@ -82,7 +82,7 @@ Save as: `yair_F.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -100,7 +100,7 @@ Bottom row, left to right:
 9. landed on one knee, arm raised.
 10. stumbling forward off balance, arms windmilling.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, ropes, speed lines`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, ropes, speed lines, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet G: behind the opponent (8 poses)
 Waistlock, his two moves from behind, his hold, a shove.
@@ -108,7 +108,7 @@ Save as: `yair_G.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 8 separate poses in 2 rows of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -124,7 +124,7 @@ Bottom row, left to right:
 7. squeezing harder.
 8. shoving forward with both palms.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet H: taunts and finisher
 3 taunts, then his finisher beat by beat.
@@ -132,7 +132,7 @@ Save as: `yair_H.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -150,5 +150,5 @@ Bottom row, left to right:
 9. "IMAGINE!": dropping to a sitting position, arms driving the invisible body down onto the mat in front of him.
 10. sitting on the mat, arms spread wide and open, eyes closed, smiling.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 

@@ -8,14 +8,14 @@ Save as: `<fighter>_A.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
 
 Top row, left to right:
 1. HIT: recoiling backward from a punch to the face, head snapped back, eyes shut.
-2. HIT HARD: staggering backward, off balance, arms flung out.
+2. HIT HARD: staggering backward, off balance, arms out for balance.
 3. FRONT KICK: standing on one leg, the other leg extended straight forward at waist height.
 4. RUNNING: mid-stride, leaning forward, left leg forward, arms pumping.
 5. RUNNING: the opposite stride, right leg forward.
@@ -24,9 +24,9 @@ Bottom row, left to right:
 7. STOMP: one knee raised high, about to stomp straight down.
 8. GETTING UP: on one knee, one hand pushing up from the floor.
 9. BLOCKING: both forearms raised in front of the face, braced, knees bent.
-10. TAUNT: playing to the crowd, one fist raised, big grin.
+10. TAUNT: playing to the crowd, one fist raised, shouting, confident.
 ```
-**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Dropkick fix (2 poses, every fighter)
 The first sheet A dropkick came out seated (bent at the hips). Redo just the dropkick, to match the real references: the body flies flat and straight, feet into the opponent's chest.
@@ -34,7 +34,7 @@ Save as: `<fighter>_dropkick.png`. Frame names: `dkjump,dropkick`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x800. Exactly 2 separate poses side by side, evenly spaced, never touching, same scale. Only this one character: no opponent.
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props. Empty hands.
@@ -43,7 +43,7 @@ Left to right:
 1. TAKE-OFF: just leaving the ground after a run, both knees tucked up to the chest, body leaning back, arms swinging up.
 2. DROPKICK: high in the air, the whole body stretched out straight and flat like a plank, legs together and fully straight, both soles pointing forward, feet slightly higher than the head, back arched a little, one arm flung back behind him for balance, the other arm out to the side. Not sitting, not bent at the hips.
 ```
-**Negative prompt:** `sitting, bent at the hips, knees bent in pose 2, second character, opponent, props, instrument, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `sitting, bent at the hips, knees bent in pose 2, second character, opponent, props, instrument, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet D: pins and kick-outs
 Top row: the one pinning. Bottom row: the one pinned.
@@ -51,7 +51,7 @@ Save as: `<fighter>_D.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -69,7 +69,7 @@ Bottom row, left to right (the one pinned):
 9. ESCAPING A ROLL-UP: rolling onto his side toward the LEFT, pushing up with one arm, kicking his legs free.
 10. EXHAUSTED AFTER A KICK-OUT: lying on his side, one hand on his chest, breathing hard, eyes half shut.
 ```
-**Negative prompt:** `second character, opponent, referee, standing upright, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, referee, standing upright, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet V: reactions (16 poses)
 The victim of every slam and hold, for everyone's moves.
@@ -77,7 +77,7 @@ Save as: `<fighter>_V.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 2000x1000. Exactly 16 separate poses in 2 rows of 8, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -88,11 +88,11 @@ Top row, left to right:
 3. HELD FLAT: in the air, body horizontal and stiff, face up, head on the LEFT, arms limp, one leg bent.
 4. HELD UPSIDE DOWN: in the air, body vertical and upside down, head at the bottom, legs straight up, arms dangling.
 5. ON SOMEONE'S SHOULDERS: seated in mid-air, legs bent forward and apart, upper body upright, arms raised in panic.
-6. SLAMMED: flat on his back on impact, head on the RIGHT, arms and legs bouncing up off the mat, eyes shut.
+6. SLAMMED: flat on his back on impact, head on the RIGHT, back flat on the mat, arms out, eyes shut in pain.
 7. HEAD DROP: bent forward sharply, head tucked very low as if locked under an arm, legs swinging up behind him.
 8. KNOCKED FLAT BACK: airborne, stiff as a board, falling backward toward the LEFT at 45 degrees, arms limp.
 Bottom row, left to right:
-9. HIT BY AN ATOMIC DROP: hopping up on tiptoe, both hands on his lower back, comic pained face.
+9. HIT BY AN ATOMIC DROP: hopping up on tiptoe, both hands on his lower back, pained face, teeth gritted.
 10. CAUGHT IN A SLEEPER: standing, slumping, knees buckling, eyes half closed, arms dangling.
 11. CAUGHT IN A WAISTLOCK: held from behind, looking back over his shoulder, elbows out.
 12. CAUGHT IN A CAMEL CLUTCH: lying face down, chest and head pulled up off the mat, arms flailing.
@@ -101,7 +101,7 @@ Bottom row, left to right:
 15. CAUGHT IN A CRAB: lying face down, legs bent up behind him, back arched, hands flat on the mat.
 16. DAZED: standing wobbly, knees buckling, arms hanging, eyes rolling.
 ```
-**Negative prompt:** `second character, opponent, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet C2: entering and leaving the ring (6 poses)
 Waiting on the apron, ducking in, climbing out.
@@ -109,7 +109,7 @@ Save as: `<fighter>_C2.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1500x1000. Exactly 6 separate poses in 2 rows of 3, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -123,7 +123,7 @@ Bottom row, left to right:
 5. SLIDING IN UNDER THE BOTTOM ROPE: lying on his belly, sliding forward to the RIGHT, arms reaching ahead, legs straight behind.
 6. ROLLING OUT OF THE RING: curled on his side mid-roll toward the LEFT, knees tucked, one arm over his head.
 ```
-**Negative prompt:** `ropes, ring, posts, second character, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `ropes, ring, posts, second character, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet T: asking for the tag
 Top row: the partner on the apron. Bottom row: the hurt fighter in the ring.
@@ -131,7 +131,7 @@ Save as: `<fighter>_T.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -139,5 +139,5 @@ No instruments and no props: no guitar, no bass, no strap across the chest, noth
 Top row, left to right (on the apron, outside the ring, waiting partner): 1. pointing angrily across the ring at the opponent, shouting a challenge; 2. asking for the tag, one arm stretched far forward with the open hand up, other hand on the invisible rope, shouting; 3. clapping both hands high over the head to rally the partner, mouth open shouting; 4. slapping the open palm hard on an invisible turnbuckle beside him, fired up; 5. cupping one hand by the mouth, yelling encouragement, other arm stretched out with the open hand.
 Bottom row, left to right (the hurt fighter in the ring): 6. crawling on hands and knees toward the right, exhausted, head down; 7. on one knee, desperately stretching one arm and open hand far forward toward the corner, face strained; 8. lunging, diving forward for the tag, body almost horizontal, arm fully outstretched; 9. blind tag: reaching out from behind to slap an invisible partner's back, sneaky grin; 10. hot-tag entrance: charging forward, both fists clenched, roaring.
 ```
-**Negative prompt:** `second character, opponent, ropes, ring, text, numbers, labels, ground, shadow, green`
+**Negative prompt:** `second character, opponent, ropes, ring, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 

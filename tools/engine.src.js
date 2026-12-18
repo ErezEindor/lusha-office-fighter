@@ -234,20 +234,82 @@ function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f
 // grapple moves per fighter, chosen by the opponent's health: healthy (any button), hurt (F / FWD+F), weak (any).
 // Each entry: [name, kind]. Kinds share one animation each; a fighter's sheet B frames gr1a..gr4b (tier, beat)
 // replace the stand-in poses, and the victim uses sheet V frames (flipped, heldflat, heldup, shoulders, slammed,
-// headdrop) when present. Erez keeps his own tiered set (W.D.set).
+// headdrop) when present. How each kind moves is in MOVES below. Erez keeps his own tiered set (W.D.set).
 const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL SPIN','tornado'],['THE SESAME DESTROYER','destroyer']],
  shahar:[['FLIP THE PATTY','toss'],['SIDE B SUPLEX','suplex'],['GRILL SLAM','slam'],['WELL DONE','bomb']],
  yair:[['ROADIE TOSS','toss'],['FEEDBACK SUPLEX','suplex'],['THE AMP STACK SLAM','slam'],['HEADLINER','bomb']]};
-// GS slows grapple moves down so each beat reads (1 = the old speed)
-const GS=1.8;
-const GDUR={toss:48,slam:52,suplex:52,press:58,hug:52,bomb:60,driver:62,armdrag:44,scissors:50,tornado:54,destroyer:60};
+// MOVES: each grapple kind is a list of steps, played by mvAt() in matches and in the move editor (index.html#editor),
+// so what is tuned in the editor is exactly what happens in a match. The editor's "Copy all moves" gives this object.
+// A step lasts d frames (60 a second). Attacker: a = sheet B beat ('a','b','c' -> frame gr<tier><beat>) or a pose name,
+// af = the pose to use when that frame is missing, az = height, ar = rotation. Victim: vs 'h' held (standing) or 'l' lifted,
+// v = his pose (a sheet V frame), dx/dz = offset from the attacker (facing right), r = rotation, bk 1 = drawn behind,
+// vf 1 = he ends facing the same way as the attacker. tw 1 = glide to the next step's numbers; arc/aarc = extra height
+// for the victim/attacker in the middle of the glide; ph/spin = turn the pair round (in half turns) during the step.
+// ev 'impact' = the victim lands here (dx is where), 'shake' = a small screen shake. heavy 1 = a longer hit stop at tier 4.
+let MOVES={
+ "toss":{"s":[
+  {"d":18,"a":"a","af":"grab","vs":"h","dx":22,"tw":1},
+  {"d":29,"a":"b","af":"lift","vs":"l","v":"flipped","dx":22,"dz":18,"r":-0.6,"tw":1,"arc":34},
+  {"d":18,"a":"b","af":"idle","ev":"impact","dx":54,"r":0.8},
+  {"d":22,"a":"idle"}]},
+ "slam":{"s":[
+  {"d":29,"a":"a","af":"lift","vs":"l","v":"heldflat","dx":16,"tw":1},
+  {"d":18,"a":"b","af":"lift","vs":"l","v":"heldflat","dx":16,"dz":42,"tw":1},
+  {"d":22,"a":"b","af":"idle","ev":"impact","dx":42},
+  {"d":25,"a":"idle"}]},
+ "suplex":{"s":[
+  {"d":22,"a":"a","af":"grab","vs":"h","dx":24,"tw":1},
+  {"d":25,"a":"a","af":"lift","vs":"l","v":"heldup","dx":24,"dz":8,"tw":1,"arc":44},
+  {"d":22,"a":"b","af":"down","ev":"impact","dx":-38,"r":-1.1},
+  {"d":25,"a":"idle"}]},
+ "bomb":{"heavy":1,"s":[
+  {"d":32,"a":"a","af":"lift","vs":"l","v":"shoulders","dx":14,"tw":1},
+  {"d":22,"a":"a","af":"lift","vs":"l","v":"shoulders","dz":60,"tw":1},
+  {"d":11,"a":"b","af":"lift","vs":"l","v":"slammed","dz":60,"tw":1},
+  {"d":22,"a":"b","af":"idle","ev":"impact","dx":36},
+  {"d":21,"a":"idle"}]},
+ "armdrag":{"s":[
+  {"d":14,"a":"a","af":"grab","vs":"h","dx":20,"tw":1},
+  {"d":25,"a":"b","af":"lift","vs":"l","v":"flipped","dx":20,"dz":8,"r":-0.7,"tw":1,"arc":26,"aarc":14},
+  {"d":22,"a":"c","af":"down","ev":"impact","dx":52,"r":0.8},
+  {"d":18,"a":"idle"}]},
+ "scissors":{"s":[
+  {"d":14,"a":"a","af":"lift","vs":"h","dx":22,"tw":1},
+  {"d":25,"a":"b","af":"thrown","vs":"l","v":"flipped","dx":22,"dz":8,"az":40,"r":-0.5,"ar":0.25,"tw":1,"arc":26},
+  {"d":22,"a":"c","af":"down","ev":"impact","dx":58,"r":0.8},
+  {"d":22,"a":"idle"}]},
+ "tornado":{"s":[
+  {"d":18,"a":"a","af":"grab","vs":"h","dx":20,"tw":1},
+  {"d":14,"a":"b","af":"thrown","vs":"h","dx":20,"ph":0,"spin":2.3,"tw":1},
+  {"d":11,"a":"b","af":"thrown","vs":"h","v":"headdrop","dx":20,"dz":9,"az":20,"ph":2.3,"spin":1.7,"tw":1},
+  {"d":29,"a":"c","af":"down","ev":"impact","dx":24,"vf":1},
+  {"d":25,"a":"idle"}]},
+ "destroyer":{"heavy":1,"s":[
+  {"d":22,"a":"a","af":"lift","vs":"h","dx":18,"tw":1},
+  {"d":17,"a":"b","af":"thrown","vs":"l","v":"heldup","dx":18,"dz":18,"az":30,"tw":1},
+  {"d":12,"a":"b","af":"thrown","vs":"l","v":"headdrop","dx":11,"dz":32,"az":55,"tw":1},
+  {"d":29,"a":"c","af":"down","ev":"impact","dx":14,"r":0.3},
+  {"d":28,"a":"idle"}]}
+};
+const MOVES0=JSON.stringify(MOVES);
+function mvLen(k){return MOVES[k].s.reduce((n,s)=>n+(s.d|0),0)}
+// where a move is at frame t: the step, how far through it (u), and the glided numbers
+function mvAt(k,t){const S=MOVES[k].s;let i=0,t0=0;while(i<S.length-1&&t>=t0+(S[i].d|0)){t0+=S[i].d|0;i++}
+ const s=S[i],u=s.d?Math.max(0,Math.min(1,(t-t0)/s.d)):1,n=S[i+1],e=u*u*(3-2*u),N=k=>{const a=+s[k]||0;return s.tw&&n?a+((+n[k]||0)-a)*e:a},b=Math.sin(u*Math.PI);
+ const o={i,s,u,t0,dx:N('dx'),dz:N('dz')+(s.tw?b*(+s.arc||0):0),az:N('az')+(s.tw?b*(+s.aarc||0):0),r:N('r'),ar:N('ar'),c:1,bk:!!s.bk};
+ if(s.spin){const a=((+s.ph||0)+u*s.spin)*Math.PI,c=Math.cos(a);o.c=c;o.dx*=c;o.bk=Math.sin(a)<=0}
+ return o}
+// the attacker's pose for a step: his sheet B frame for this tier and beat, or the fallback
+function mvPose(L,s,i){if(s.a==='a'||s.a==='b'||s.a==='c'){const n='gr'+(i+1)+s.a;return L.fr&&L.fr[n]?n:(s.af||'grab')}return s.a||'idle'}
+// the victim's pose while held, as in a match (fpose 'held' / 'lifted')
+function mvVPose(L,s){const r=L.fr||{};if(s.v&&r[s.v])return s.v;return s.vs==='l'?(r.heldflat?'heldflat':'thrown'):(r.facelocked?'facelocked':'grab')}
 function grapTier(L,mt){const r=L.hp/L.max;return r>.66?0:r>.33?(mt==='heavy'?2:1):3}
 // the names a hold would do right now, for the hint line: [F, FWD+F]
 function grapNames(W,L){const G2=GRAP[W.k];if(G2)return[G2[grapTier(L,'light')][0],G2[grapTier(L,'heavy')][0]];
  if(W.D.set){const r=L.hp/L.max,m=r>.66?['dropk','hrana']:r>.33?['snap','belly']:['ddt','ddt'];return m.map(k=>W.D[k])}return[W.D.light,W.D.heavy]}
 function doMove(W,L,mt){
  if(GRAP[W.k]&&(mt==='light'||mt==='heavy')){const i=grapTier(L,mt),[nm,kind]=GRAP[W.k][i];
-  set(W,'mv',Math.round(GDUR[kind]*GS));W.mt='g';W.prevP=null;W.recT=null;W.trail=[];W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
+  set(W,'mv',mvLen(kind));W.mt='g';W.prevP=null;W.recT=null;W.trail=[];W.mi=-1;W.vdone=0;W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
   ban(nm+'!',60);snd('grab');return}
  if(W.D.set&&(mt==='light'||mt==='heavy')){const r=L.hp/L.max;mt=r>.66?(mt==='light'?'dropk':'hrana'):r>.33?(mt==='light'?'snap':'belly'):'ddt'}
  const nm=W.D[mt];
@@ -259,29 +321,20 @@ function doMove(W,L,mt){
 }
 function moveUpd(W,L){
  const t=W.t,f=W.f,fin=W.mt==='fin',bass=fin&&W.D.bass;
- const impact=(d,x,big)=>{L.vp=null;L.rot=0;L.spx=1;L.sqT=G.fr;W.sqT=G.fr;L.x=x;L.y=W.y+.5;L.z=0;clampF(L);ring(L.x,L.y-2,big?YL:'#fff');dmg(W,L,d);L.flash=4;set(L,'down',downDur(L));G.shake=big?8:5;G.hs=big?10:6;snd('slam');if(big)snd('big');burst(L.x,L.y-8,'#fff',big?26:14);dust(L.x,L.y);G.hype=Math.max(G.hype,big?160:80);pop(word(),L.x,L.y-70)};
+ const impact=(d,x,big)=>{L.vp=null;L.rot=0;L.spx=1;L.bk=0;L.sqT=G.fr;W.sqT=G.fr;L.x=x;L.y=W.y+.5;L.z=0;clampF(L);ring(L.x,L.y-2,big?YL:'#fff');dmg(W,L,d);L.flash=4;set(L,'down',downDur(L));G.shake=big?8:5;G.hs=big?10:6;snd('slam');if(big)snd('big');burst(L.x,L.y-8,'#fff',big?26:14);dust(L.x,L.y);G.hype=Math.max(G.hype,big?160:80);pop(word(),L.x,L.y-70)};
  let s=0;W.pose='lift';
  const end=()=>{if(t>=W.dur){set(W,'idle');W.pose=null;W.z=0;L.vp=null}};
  const hold=(dx,dz)=>{L.st='held';L.x=W.x+f*dx;L.y=W.y+.5;L.z=dz||0};
  const arc=(a,x0,x1,h)=>{L.st='lifted';const e=a*a*(3-2*a);L.x=W.x+f*(x0+(x1-x0)*e);L.y=W.y+.5;L.z=Math.sin(a*Math.PI)*h+(1-a)*8};
- if(W.mt==='g'){const t=W.t/GS,tp=(W.t-1)/GS,at=k=>t>=k&&tp<k;W.rot=0;W.spx=1;L.rot=0;L.spx=1;const i=W.gi,d=[12,15,17,21][i],big=i===3,pa=(b,fb)=>{const n='gr'+(i+1)+b;return W.L.fr&&W.L.fr[n]?n:fb};
-  const lift=(dx,z,vp)=>{L.st='lifted';L.x=W.x+f*dx;L.y=W.y+.5;L.z=z;L.vp=vp};
-  switch(W.gk){
-   case'toss':if(t<10){W.pose=pa('a','grab');hold(22,t*2)}else if(t<26){const a=(t-10)/16;W.pose=pa('b','lift');arc(a,22,52,40);L.vp='flipped';L.rot=-.6+a*1.4}else if(at(26))impact(d,W.x+f*54,big);else W.pose=t<36?pa('b','idle'):'idle';break;
-   case'slam':if(t<16){W.pose=pa('a','lift');lift(16,Math.min(40,t*3),'heldflat')}else if(t<26){W.pose=pa('b','lift');lift(16+(t-16)*2.4,40-(t-16)*4,'heldflat')}else if(at(26))impact(d,W.x+f*42,big);else W.pose=t<38?pa('b','idle'):'idle';break;
-   case'suplex':if(t<12){W.pose=pa('a','grab');hold(24)}else if(t<26){const a=(t-12)/14;W.pose=pa('a','lift');arc(a,24,-34,50);L.vp='heldup';L.rot=-a*1.1}else if(at(26))impact(d,W.x-f*38,big);else W.pose=t<38?pa('b','down'):'idle';break;
-   case'press':if(t<20){W.pose=pa('a','lift');lift(4,Math.min(70,t*4),'heldflat')}else if(t<30){W.pose=pa('a','lift');lift(4,70+Math.sin((t-20)*.6)*3,'heldflat')}else if(t<36){W.pose=pa('b','lift');lift(4+(t-30)*7,70-(t-30)*12,'heldflat')}else if(at(36))impact(d,W.x+f*46,big);else W.pose=t<46?pa('b','idle'):'idle';break;
-   case'hug':if(t<20){W.pose=pa('a','grab');hold(14,Math.min(18,t*1.5));L.vp='heldflat'}else if(t<30){const a=(t-20)/10;W.pose=pa('b','lift');arc(a,14,-40,30);L.vp='heldflat';L.rot=-a*.9}else if(at(30))impact(d,W.x-f*44,big);else W.pose=t<42?pa('b','down'):'idle';break;
-   case'bomb':if(t<18){W.pose=pa('a','lift');lift(14-t*.8,Math.min(60,t*4),'shoulders')}else if(t<30){W.pose=pa('a','lift');lift(0,60,'shoulders')}else if(t<36){W.pose=pa('b','lift');lift((t-30)*6,60-(t-30)*10,'slammed')}else if(at(36)){impact(d,W.x+f*36,big);if(big)G.hs=12}else W.pose=t<48?pa('b','idle'):'idle';break;
-   // lucha moves (three beats: a start, b middle, c finish)
-   case'armdrag':if(t<8){W.pose=pa('a','grab');hold(20)}else if(t<22){const a=(t-8)/14;W.pose=pa('b','lift');W.z=Math.sin(a*Math.PI)*14;arc(a,20,50,30);L.vp='flipped';L.rot=-.7+a*1.5}else if(at(22)){W.z=0;impact(d,W.x+f*52,big)}else W.pose=t<34?pa('c','down'):'idle';break;
-   case'scissors':if(t<8){W.pose=pa('a','lift');W.z=t*5;hold(22)}else if(t<22){const a=(t-8)/14;W.pose=pa('b','thrown');W.z=40*(1-a*a);arc(a,22,56,34);L.vp='flipped';L.rot=-.5+a*1.3;W.rot=a*.5}else if(at(22)){W.z=0;impact(d,W.x+f*58,big)}else W.pose=t<34?pa('c','down'):'idle';break;
-   case'tornado':{const g=W.gf;if(t<10){W.f=g;W.pose=pa('a','grab');hold(20)}else if(t<24){const a=(t-10)/14;W.f=g;const ang=a*Math.PI*4,c=Math.cos(ang);W.spx=Math.sign(c||1)*Math.max(.18,Math.abs(c));W.pose=pa('b','thrown');W.z=Math.sin(a*Math.PI)*24;L.st='held';L.x=W.x+g*20*c;L.y=W.y+(Math.sin(ang)>0?.5:-.5);L.z=Math.sin(a*Math.PI)*10;L.spx=W.spx;L.vp=t>=18?'headdrop':null}else if(at(24)){W.f=g;W.z=0;L.f=g;impact(d,W.x+g*24,big)}else{W.f=g;W.pose=t<40?pa('c','down'):'idle'}break}
-   case'destroyer':if(t<12){W.pose=pa('a','lift');W.z=t*2.5;hold(18)}else if(t<28){const a=(t-12)/16;W.pose=pa('b','thrown');W.z=30+Math.sin(a*Math.PI)*30;L.st='lifted';L.x=W.x+f*(18-a*12);L.y=W.y+.5;L.z=W.z*.6;L.vp=a<.6?'heldup':'headdrop';L.rot=a<.6?0:(a-.6)*.8}else if(at(28)){W.z=0;impact(d,W.x+f*14,big);if(big)G.hs=12}else W.pose=t<44?pa('c','down'):'idle';break;
-   case'driver':if(t<20){W.pose=pa('a','lift');lift(12,Math.min(46,t*3),'heldup')}else if(t<34){W.pose=pa('a','lift');lift(12,46,'heldup')}else if(t<40){W.pose=pa('b','down');lift(12+(t-34)*2,46-(t-34)*8,'headdrop')}else if(at(40)){impact(d,W.x+f*26,big);if(big)G.hs=12}else W.pose=t<52?pa('b','down'):'idle';break;
-  }
-  {const pv=W.prevP;W.prevP=W.pose;if(W.pose==='idle'&&pv&&pv!=='idle'&&pv!=='getup'&&(/c$/.test(pv)||pv==='down'))W.recT=t;
-   if(W.recT!=null&&t-W.recT<10&&W.L.fr&&W.L.fr.getup){W.pose='getup';W.prevP='getup'}}
+ if(W.mt==='g'){const M=MOVES[W.gk],o=mvAt(W.gk,W.t),st=o.s,i=W.gi,g2=W.gf,big=i===3;
+  W.f=g2;W.z=o.az;W.rot=o.ar;W.spx=st.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;W.pose=mvPose(W.L,st,i);
+  for(let j=W.mi+1;j<=o.i;j++){const e=M.s[j];
+   if(e.ev==='impact'&&!W.vdone){W.vdone=1;impact([12,15,17,21][i],W.x+g2*(+e.dx||0),big);if(e.vf)L.f=g2;if(big&&M.heavy)G.hs=12}
+   else if(e.ev==='shake')G.shake=Math.max(G.shake,3)}
+  W.mi=o.i;
+  if(!W.vdone){L.st=st.vs==='l'?'lifted':'held';L.x=W.x+g2*o.dx;L.z=o.dz;L.vp=st.v||null;L.rot=o.r;L.spx=W.spx;L.bk=o.bk;L.y=W.y+(o.bk?-.5:.5)}
+  {const pv=W.prevP;W.prevP=W.pose;if(W.pose==='idle'&&pv&&pv!=='idle'&&pv!=='getup'&&(/c$/.test(pv)||pv==='down'))W.recT=W.t;
+   if(W.recT!=null&&W.t-W.recT<18&&W.L.fr&&W.L.fr.getup){W.pose='getup';W.prevP='getup'}}
   end();return}
  switch(W.mt){
   case'hrana':if(t<10){W.pose='hrana1';W.z=t*5;hold(30)}else if(t<26){const a=(t-10)/16;W.pose='hrana2';W.z=50*(1-a);arc(a,30,54,36)}else if(t===26){W.z=0;impact(13,W.x+f*56)}else W.pose=t<36?'hrana2':'idle';end();return;
@@ -522,6 +575,7 @@ function step(){
  if(G.scene==='title'){if(e('up')||e('down')){G.menu=(G.menu+(e('down')?1:2))%3;snd('sel')}if(e('ok')){snd('sel');if(G.menu===2)G.scene='how';else{G.mode=G.menu+1;startMatch()}}}
  else if(G.scene==='how'){if(e('ok')||e('esc')||e('q')){G.scene='title';snd('sel')}}
  else if(G.scene==='ent'){if(e('q')){G.scene='title';snd('sel')}else stepEnt(e('ok')||e('esc'))}
+ else if(G.scene==='editor')edStep();
  else if(G.scene==='fight'){
   // pause menu: Esc pauses (RESUME selected), Q opens it with MAIN MENU selected; up/down to choose, Enter to confirm
   if(e('esc')){G.pause=!G.pause;G.pm=0;snd('sel')}else if(e('q')){if(G.pause&&G.pm===1){G.scene='title';G.pause=false}else{G.pause=true;G.pm=1}snd('sel')}
@@ -591,7 +645,7 @@ function drawFight(){
  const P1=partner(1);if(P1.st==='apron'||P1.st==='win'){drawFighter(P1);if(P1.st==='apron')g.drawImage(BRSIDE,SX,SY)}
  const UP=new Set(['climb','perch']),onPost=F=>UP.has(F.st)||(F.st==='dive'&&F.t<8);
  const inRing=[legal(0),legal(1)];for(const i of[0,1])if(partner(i).st==='celebrate'||partner(i).st==='stepout'||SAVE_ST.has(partner(i).st))inRing.push(partner(i));
- const ents=inRing.filter(F=>!onPost(F)).map(F=>({y:F.y+(F.st==='lifted'?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
+ const ents=inRing.filter(F=>!onPost(F)).map(F=>({y:F.y+(F.st==='lifted'&&!F.bk?2:0)+(F.st==='pin'?1:0),d:()=>drawFighter(F)}));
  ents.push({y:G.ref.y,d:()=>{shadow(G.ref.x,G.ref.y,24);drawF(LOOKS.ref,G.ref.x+SX,G.ref.y+SY,G.ref.f,G.ref.pose,G.fr,false)}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
  for(const p of G.fx){if(p.ring){const r=(14-p.l)*3+4;for(let a=0;a<16;a++){const t=a*.3927;R(p.x+Math.cos(t)*r|0,p.y+Math.sin(t)*r*.45|0,2,1,p.c)}}else if(p.note){R(p.x,p.y,3,2,p.c);R(p.x+2,p.y-6,1,6,p.c);R(p.x+2,p.y-6,3,1,p.c)}else R(p.x,p.y,2,2,p.c)}
@@ -663,7 +717,7 @@ function drawOver(){
  if(G.oT>50&&(G.fr>>4)&1)otxt('ENTER: REMATCH · ESC: MENU',192,196,8,'#fff','center');
 }
 function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
- if(G.scene==='title')drawTitle();else if(G.scene==='how')drawHow();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else drawOver()}
+ if(G.scene==='title')drawTitle();else if(G.scene==='how')drawHow();else if(G.scene==='ent')drawEnt();else if(G.scene==='fight')drawFight();else if(G.scene==='editor')edDraw();else drawOver()}
 
 let acc=0,last=performance.now(),BGR=null,BRSIDE=null;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
@@ -674,5 +728,78 @@ function mkBackRightSide(){const c=document.createElement('canvas');c.width=W;c.
  x.beginPath();x.rect(340,55,20,50);
  const e=y=>342.6+.192*y;x.moveTo(e(98)-11,98);x.lineTo(e(98),98);x.lineTo(e(180),180);x.lineTo(e(180)-11,180);x.closePath();
  x.clip();x.drawImage(BGR,0,0);return c}
+/* ---------- move editor (index.html#editor) ----------
+   Step through a grapple move frame by frame with any two fighters, nudge the victim into place and change every
+   number of a step. Edits are kept in this browser; "Copy all moves" gives the MOVES object to paste into the engine. */
+const ED={atk:'lahav',vic:'shahar',k:'armdrag',tier:0,t:0,play:1,spd:.5,sel:0,onion:1,el:null};
+const ED_KEY='lof.moves.v1';
+function edSave(){try{localStorage.setItem(ED_KEY,JSON.stringify(MOVES))}catch(e){}}
+function edLoad(){try{const m=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(m)for(const k in MOVES)if(m[k]&&Array.isArray(m[k].s)&&m[k].s.length)MOVES[k]=m[k]}catch(e){}}
+function edJSON(){return '{\n'+Object.entries(MOVES).map(([k,m])=>' "'+k+'":{'+(m.heavy?'"heavy":1,':'')+'"s":[\n'+m.s.map(x=>'  '+JSON.stringify(x)).join(',\n')+']}').join(',\n')+'\n}'}
+function edStep(){const n=mvLen(ED.k);if(ED.play){ED.t+=ED.spd;if(ED.t>=n+30)ED.t=0}
+ const i=mvAt(ED.k,Math.min(ED.t,n-.001)).i;if(i!==ED.sel){ED.sel=i;edForm()}if(ED.el)edSync()}
+function edPair(o,al,imp){const A=LOOKS[ED.atk],V=LOOKS[ED.vic],x=150,y=172,s=o.s,spx=s.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;
+ const dv=()=>{if(imp){if(al===1)shadow(x+imp.x,y);XF={r:0,sx:1,sy:1,a:al};drawF(V,x+imp.x,y,imp.f,'down',G.fr,false);return}
+  if(al===1)shadow(x+o.dx,y,s.vs==='l'?20:28);XF={r:o.r,sx:spx,sy:1,a:al};drawF(V,x+o.dx,y-o.dz,-1,mvVPose(V,s),G.fr,false)};
+ const da=()=>{if(al===1)shadow(x,y);XF={r:o.ar,sx:spx,sy:1,a:al};drawF(A,x,y-o.az,1,mvPose(A,s,ED.tier),G.fr,false)};
+ const front=imp?0:o.bk?0:1;if(front){da();dv()}else{dv();da()}XF={r:0,sx:1,sy:1,a:1}}
+function edDraw(){if(BGR)g.drawImage(BGR,0,0);const S=MOVES[ED.k].s,n=mvLen(ED.k),t=Math.min(ED.t,n-.001),o=mvAt(ED.k,t);
+ // once the impact step is reached the victim lies where he landed
+ let t0=0,imp=null;for(const s of S){if(s.ev==='impact'&&t>=t0){imp={x:+s.dx||0,f:s.vf?1:-1};break}t0+=s.d|0}
+ if(ED.onion&&!ED.play&&o.i>0){const p=mvAt(ED.k,o.t0-.001);let q=0,pi=null;for(const s of S){if(s.ev==='impact'&&o.t0-.001>=q){pi={x:+s.dx||0,f:s.vf?1:-1};break}q+=s.d|0}edPair(p,.3,pi)}
+ edPair(o,1,imp);
+ R(0,0,W,14,'#000a');otxt('MOVE EDITOR  '+ED.k.toUpperCase()+'  STEP '+(o.i+1)+'/'+S.length+'  FRAME '+Math.floor(t)+'/'+n+(ED.play?'':'  PAUSED'),6,3,7,'#fff');
+ if(o.s.ev==='impact')otxt('IMPACT',192,40,10,YL,'center')}
+function edEl(id){return document.getElementById('ed-'+id)}
+function edOpts(list,v){return list.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return '<option value="'+val+'"'+(String(val)===String(v??'')?' selected':'')+'>'+lab+'</option>'}).join('')}
+const ED_F=[['d','Frames','n',1],['a','Attacker pose','a'],['af','If frame missing','af'],['az','Attacker height','n',1],['ar','Attacker turn','n',.05],['aarc','Attacker hop','n',1],
+ ['vs','Victim','vs'],['v','Victim pose','v'],['dx','Victim across','n',1],['dz','Victim height','n',1],['r','Victim turn','n',.05],['arc','Victim arc','n',1],
+ ['bk','Victim behind','c'],['tw','Glide to next step','c'],['ph','Spin start','n',.1],['spin','Spin (half turns)','n',.1],['ev','Event','ev'],['vf','Victim ends facing same way','c']];
+function edForm(){if(!ED.el)return;const s=MOVES[ED.k].s[ED.sel];if(!s)return;const A=Object.keys(LOOKS[ED.atk].fr||{}),V=Object.keys(LOOKS[ED.vic].fr||{});
+ edEl('form').innerHTML='<b>Step '+(ED.sel+1)+'</b>'+ED_F.map(([k,lab,ty,stp])=>{let inp;
+  if(ty==='n')inp='<input type="number" step="'+stp+'" data-f="'+k+'" value="'+(s[k]??0)+'">';
+  else if(ty==='c')inp='<input type="checkbox" data-f="'+k+'"'+(s[k]?' checked':'')+'>';
+  else{const L=ty==='a'?[['a','beat a (gr'+(ED.tier+1)+'a)'],['b','beat b (gr'+(ED.tier+1)+'b)'],['c','beat c (gr'+(ED.tier+1)+'c)'],...A]:ty==='af'?['',...A]:ty==='vs'?[['h','held, standing'],['l','lifted']]:ty==='v'?[['','(normal held pose)'],...V]:[['','none'],'impact','shake'];
+   inp='<select data-f="'+k+'">'+edOpts(L,s[k])+'</select>'}
+  return '<label>'+lab+' '+inp+'</label>'}).join('');
+ edChips()}
+function edChips(){const S=MOVES[ED.k].s;edEl('steps').innerHTML=S.map((s,j)=>'<button data-step="'+j+'" style="flex:'+Math.max(1,s.d|0)+' 1 0'+(j===ED.sel?';outline:3px solid #ffd23a':'')+'">'+(j+1)+(s.ev==='impact'?' !':'')+'</button>').join('')}
+function edSync(){const n=mvLen(ED.k),sc=edEl('scrub');sc.max=n;if(document.activeElement!==sc)sc.value=Math.min(ED.t,n);edEl('play').textContent=ED.play?'Pause':'Play'}
+function edSet(k,v){const s=MOVES[ED.k].s[ED.sel];if(v===''||v===0||v===false||v==null)delete s[k];else s[k]=v;if(k==='d'&&!(s.d>0))s.d=1;edSave();edChips()}
+function edGo(j){const S=MOVES[ED.k].s;ED.sel=Math.max(0,Math.min(S.length-1,j));ED.play=0;ED.t=S.slice(0,ED.sel).reduce((n,s)=>n+(s.d|0),0);edForm()}
+function edBuild(){const fs=['erez','lahav','shahar','yair'].filter(k=>LOOKS[k]),ks=Object.keys(MOVES);
+ const d=document.createElement('div');d.id='ed';d.innerHTML='<style>#ed{background:#16161f;color:#eee;padding:12px;border-radius:12px;margin:12px 0;font:14px/1.4 system-ui,sans-serif}#ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#ed select,#ed input,#ed button{font:inherit;font-size:16px;min-height:36px}#ed button{background:#2c2c3c;color:#fff;border:1px solid #556;border-radius:8px;padding:4px 10px;cursor:pointer}#ed #ed-steps{display:flex;gap:3px}#ed #ed-steps button{min-width:28px;padding:4px 2px}#ed #ed-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:8px 0}#ed #ed-form label{display:flex;justify-content:space-between;gap:6px;align-items:center}#ed #ed-form input[type=number]{width:80px}#ed #ed-form select{max-width:130px}#ed textarea{width:100%;height:140px;font:12px monospace;background:#0c0c12;color:#cfe}#ed p{margin:6px 0;color:#aab}</style>'
+  +'<div class="row"><b>Move editor</b> <label>Attacker <select id="ed-atk">'+edOpts(fs,ED.atk)+'</select></label><label>Victim <select id="ed-vic">'+edOpts(fs,ED.vic)+'</select></label><label>Move <select id="ed-k">'+edOpts(ks,ED.k)+'</select></label><label>Tier <select id="ed-tier">'+edOpts([[0,'1 healthy'],[1,'2 hurt'],[2,'3 hurt, forward'],[3,'4 weak']],ED.tier)+'</select></label></div>'
+  +'<div class="row"><button id="ed-play">Pause</button><button id="ed-prev">&lt; Frame</button><button id="ed-next">Frame &gt;</button><label>Speed <select id="ed-spd">'+edOpts([[.25,'1/4'],[.5,'1/2'],[1,'Full']],ED.spd)+'</select></label><label><input type="checkbox" id="ed-onion" checked> Ghost of the previous step</label></div>'
+  +'<input type="range" id="ed-scrub" min="0" value="0" step="1" style="width:100%" aria-label="Frame">'
+  +'<div id="ed-steps"></div><div id="ed-form"></div>'
+  +'<div class="row"><button id="ed-add">Add step</button><button id="ed-dup">Duplicate step</button><button id="ed-del">Delete step</button><button id="ed-left">Move step left</button><button id="ed-right">Move step right</button></div>'
+  +'<div class="row"><button id="ed-copy">Copy all moves</button><button id="ed-reset">Reset this move</button><button id="ed-exit">Back to the game</button><span id="ed-msg"></span></div>'
+  +'<textarea id="ed-out" readonly hidden aria-label="Moves"></textarea>'
+  +'<p>Click a numbered step to pause on it. Arrow keys nudge the victim in the selected step (Shift for 5 px), Space plays or pauses, comma and full stop step one frame. Changes stay in this browser; Copy all moves and send the text to put them in the game for everyone.</p>';
+ (document.querySelector('.cab')||document.body).after(d);ED.el=d;
+ d.addEventListener('change',e=>{const t=e.target,id=t.id,f=t.dataset.f;
+  if(f){const ty=(ED_F.find(x=>x[0]===f)||[])[2];edSet(f,ty==='n'?(+t.value||0):ty==='c'?(t.checked?1:0):t.value);return}
+  if(id==='ed-atk')ED.atk=t.value;else if(id==='ed-vic')ED.vic=t.value;else if(id==='ed-k'){ED.k=t.value;ED.t=0;ED.sel=0}else if(id==='ed-tier')ED.tier=+t.value;else if(id==='ed-spd')ED.spd=+t.value;else if(id==='ed-onion')ED.onion=t.checked;edForm()});
+ d.addEventListener('input',e=>{if(e.target.id==='ed-scrub'){ED.play=0;ED.t=+e.target.value}});
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const S=MOVES[ED.k].s,id=b.id;
+  if(b.dataset.step!=null)return edGo(+b.dataset.step);
+  if(id==='ed-play')ED.play=!ED.play;else if(id==='ed-prev'){ED.play=0;ED.t=Math.max(0,Math.floor(ED.t)-1)}else if(id==='ed-next'){ED.play=0;ED.t=Math.floor(ED.t)+1}
+  else if(id==='ed-add'||id==='ed-dup'){S.splice(ED.sel+1,0,id==='ed-dup'?JSON.parse(JSON.stringify(S[ED.sel])):{d:10,a:'idle'});edSave();edGo(ED.sel+1)}
+  else if(id==='ed-del'){if(S.length>1){S.splice(ED.sel,1);edSave();edGo(ED.sel-1)}}
+  else if(id==='ed-left'||id==='ed-right'){const j=ED.sel+(id==='ed-left'?-1:1);if(j>=0&&j<S.length){[S[j],S[ED.sel]]=[S[ED.sel],S[j]];edSave();edGo(j)}}
+  else if(id==='ed-reset'){MOVES[ED.k]=JSON.parse(MOVES0)[ED.k];edSave();edGo(0)}
+  else if(id==='ed-copy'){const o=edEl('out'),txt=edJSON();o.value=txt;o.hidden=false;const ok=()=>{edEl('msg').textContent='Copied. Paste it in the chat.'};
+   try{navigator.clipboard.writeText(txt).then(ok,()=>{o.select();edEl('msg').textContent='Select the text below and copy it.'})}catch(err){o.select();edEl('msg').textContent='Select the text below and copy it.'}}
+  else if(id==='ed-exit'){location.hash='';edClose()}
+  edSync()});
+ addEventListener('keydown',e=>{if(G.scene!=='editor'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const s=MOVES[ED.k].s[ED.sel],m=e.shiftKey?5:1;let hit=1;
+  if(e.code==='ArrowLeft')s.dx=(+s.dx||0)-m;else if(e.code==='ArrowRight')s.dx=(+s.dx||0)+m;else if(e.code==='ArrowUp')s.dz=(+s.dz||0)+m;else if(e.code==='ArrowDown')s.dz=(+s.dz||0)-m;
+  else if(e.code==='Space')ED.play=!ED.play;else if(e.code==='Comma'){ED.play=0;ED.t=Math.max(0,Math.floor(ED.t)-1)}else if(e.code==='Period'){ED.play=0;ED.t=Math.floor(ED.t)+1}else hit=0;
+  if(hit){e.preventDefault();if(e.code.startsWith('Arrow')){ED.play=0;edSave();edForm()}edSync()}})}
+function edOpen(){if(!ED.el){edLoad();edBuild()}ED.el.hidden=false;G.pause=false;G.scene='editor';edForm();edSync();const c=document.getElementById('scr');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})}
+function edClose(){if(ED.el)ED.el.hidden=true;if(G.scene==='editor')G.scene='title'}
+if(typeof window!=='undefined')window.__ED={ED,get MOVES(){return MOVES}};// for tests, like window.__G
+if(typeof location!=='undefined'&&typeof addEventListener==='function'){addEventListener('hashchange',()=>location.hash==='#editor'?edOpen():edClose());if(location.hash==='#editor')edOpen()}
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('16px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start,start);
 window.__G=G;

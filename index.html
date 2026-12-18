@@ -684,7 +684,7 @@ function upd(F,O){
  F.t++;if(F.flash>0)F.flash--;if(F.lag>F.hp)F.lag=Math.max(F.hp,F.lag-.4);if(F.comboT>0)F.comboT--;
  const c=F.c,pr=k=>c[k]&&!F.pc[k],fw=()=>(F.f>0?c.right:c.left);
  if(F.st==='fall'||F.st==='dropkick'){F.vz-=.32;F.z+=F.vz;F.x+=F.vx;F.y+=F.vy;
-  if(F.st==='dropkick'&&F.z>=14&&F.t<=28)att(F,O,DKHIT);// feet reach chest height first
+  if(F.st==='dropkick'&&F.z>=30&&F.t<=36)att(F,O,DKHIT);// feet reach chest height first
   if(F.z<=0){F.z=0;F.vz=0;land(F)}clampF(F);return}
  if(FROZEN.has(F.st)){if(F.st==='mv'){moveUpd(F,O);clampF(F);clampF(O)}if(F.st==='hold')holdUpd(F,O);return}
  F.x+=F.vx;F.y+=F.vy;const r=clampF(F);
@@ -718,7 +718,7 @@ function upd(F,O){
    if(r){F.rb++;let vx=F.vx,vy=F.vy;if(r.x){vx=-vx*1.25;vx=Math.max(-4,Math.min(4,vx))}if(r.y)vy=-vy;
     // pressed into the ropes for a moment, then spring back faster
     F.svx=vx;F.svy=vy;F.vx=F.vy=0;F.ropeT=7;G.rope=16;snd('rope');break}
-   if(pr('s')){set(F,'dropkick',40);F.vz=4.4;F.z=1;snd('kick');return}
+   if(pr('s')){set(F,'dropkick',48);F.vz=5.6;F.z=1;snd('kick');return}
    if(pr('g')&&O.st==='taunt'&&ad<44&&ady<14){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
    if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.sk='jab';F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
    if(pr('r')||F.rb>3||F.t>240){set(F,'idle');F.vx=F.vy=0;return}
@@ -833,7 +833,7 @@ function frontRopes(){
 }
 function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlpha=1}
 function fpose(F){
- switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':case'kick':case'stomp':return stPose(F.L,mvAt(F.sk||F.st,F.t).s);case'dropkick':return'dropkick';case'taunt':return'taunt';
+ switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':case'kick':case'stomp':return stPose(F.L,mvAt(F.sk||F.st,F.t).s);case'dropkick':return F.t<8&&F.L.fr&&F.L.fr.dkjump?'dkjump':'dropkick';case'taunt':return'taunt';
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.vp&&r[F.vp])return F.vp;if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
   case'twhiff':return F.dizzy?'hit':'grab';case'hold':return F.dizzy?'hit':F.L.fr&&F.L.fr.facelock?'facelock':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
@@ -862,7 +862,8 @@ function drawFighter(F){
  if(F.st==='idle')y+=((G.fr+F.team*13)>>5)&1;// breathing
  if(F.flash>0)x+=(Math.sign(F.vx)||-F.f)*2;// recoil
  const moving=F.st==='lifted'||F.st==='held'||(F.st==='mv'&&F.mt==='g');
- const r=moving?F.rot||0:F.st==='dropkick'&&F.L.fr&&F.L.fr.dropkick?-Math.min(.6,F.t*.07):0,spx=moving&&F.spx<0?-1:1;
+ const r=moving?F.rot||0:F.st==='dropkick'&&F.L.fr&&F.L.fr.dropkick?-Math.min(F.L.fr.dkjump?.15:.6,F.t*.07):0,// the old seated frame needs a bigger tilt
+ spx=moving&&F.spx<0?-1:1;
  XF={r,sx:spx,sy:1,a:1};
  drawF(F.L,x+SX,y+SY,f,p,G.fr+(F.team*13),F.flash>0);XF={r:0,sx:1,sy:1,a:1};
  if(F.dizzy&&F.st!=='held')F.dizzy=0;

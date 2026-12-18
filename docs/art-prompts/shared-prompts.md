@@ -20,13 +20,30 @@ Top row, left to right:
 4. RUNNING: mid-stride, leaning forward, left leg forward, arms pumping.
 5. RUNNING: the opposite stride, right leg forward.
 Bottom row, left to right:
-6. DROPKICK: airborne and horizontal, both feet forward.
+6. DROPKICK: airborne, body stretched out straight and flat like a plank at chest height, both feet together pointing forward, soles first, head and shoulders slightly lower than the feet, one arm flung back for balance.
 7. STOMP: one knee raised high, about to stomp straight down.
 8. GETTING UP: on one knee, one hand pushing up from the floor.
 9. BLOCKING: both forearms raised in front of the face, braced, knees bent.
 10. TAUNT: playing to the crowd, one fist raised, big grin.
 ```
 **Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green`
+
+## Dropkick fix (2 poses, every fighter)
+The first sheet A dropkick came out seated (bent at the hips). Redo just the dropkick, to match the real references: the body flies flat and straight, feet into the opponent's chest.
+Save as: `<fighter>_dropkick.png`. Frame names: `dkjump,dropkick`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Side view, facing RIGHT, full body.
+Pure flat #00FF00 green background. 1600x800. Exactly 2 separate poses side by side, evenly spaced, never touching, same scale. Only this one character: no opponent.
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props. Empty hands.
+
+Left to right:
+1. TAKE-OFF: just leaving the ground after a run, both knees tucked up to the chest, body leaning back, arms swinging up.
+2. DROPKICK: high in the air, the whole body stretched out straight and flat like a plank, legs together and fully straight, both soles pointing forward, feet slightly higher than the head, back arched a little, one arm flung back behind him for balance, the other arm out to the side. Not sitting, not bent at the hips.
+```
+**Negative prompt:** `sitting, bent at the hips, knees bent in pose 2, second character, opponent, props, instrument, text, numbers, labels, ground, shadow, green`
 
 ## Sheet D: pins and kick-outs
 Top row: the one pinning. Bottom row: the one pinned.

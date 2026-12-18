@@ -8,6 +8,7 @@ Attach Lahav's reference sprite, paste the prompt and the negative prompt. Do th
 | B | hurt STRIKE | TAHINI TWIST (headscissors takedown) | flipped | real photo of the move |
 | B | hurt GRAB | FALAFEL SPIN (tornado DDT) | head drop | neckbreaker-1, neckbreaker-2, neckbreaker-3 |
 | B | weak | THE SESAME DESTROYER (flip piledriver) | held upside down, head drop | tombstone-1-setup, tombstone-2-lift, tombstone-3-drop |
+| B | weak FWD | HUMMUS DIP (neckbreaker) | falls back, slammed | neckbreaker-1, neckbreaker-2, neckbreaker-3, neckbreaker-4 |
 | E | head STRIKE | BELLY FLOP | down | body-splash-1, body-splash-2 |
 | E | head GRAB | THE CAMEL TRAIL (camel clutch) | camel clutch | sleeper (real photo for the seated hold) |
 | E | legs STRIKE | BOULDER DROP (seated drop) | down | sitdown-splash |
@@ -53,6 +54,25 @@ Bottom row, left to right:
 **Negative prompt:** `second character, opponent, mask, cape, props, instrument, text, numbers, labels, ground, shadow, motion lines, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr1c,gr2a,gr2b,gr2c,gr3a,gr3b,gr3c,gr4a,gr4b,gr4c`
+
+## Sheet B5: HUMMUS DIP (3 poses, new)
+His heavy move once the opponent is weak (FWD+grab). Attach his sprite and the reference pictures neckbreaker-1, neckbreaker-2, neckbreaker-3, neckbreaker-4, in that order, with the line below about pose references.
+Save as: `lahav_B5.png`. Frame names: `gr5a,gr5b,gr5c`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
+The extra attached images are pose references only, one per pose, in order: copy body positions and technique, not the people, costumes, logos or background.
+Pure flat #00FF00 green background. 1500x600. Exactly 3 separate poses side by side, evenly spaced, never touching, same scale. Only this one character: no opponent (mime the hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props. Empty hands.
+
+Left to right:
+1. GRAB: facing right, standing beside an invisible opponent, one arm wrapped around the opponent's neck from the front, the other hand on the opponent's back, knees bent.
+2. TURN: stepping through and twisting his body, the arm still locked around the invisible neck, leaning back, one foot leaving the floor.
+3. CONTACT: falling backward to the mat, seated with his back almost on the floor, the arm still locked around the invisible neck, legs out in front.
+```
+**Negative prompt:** `second character, opponent, props, instrument, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet E: opponent down (head and legs)
 Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.

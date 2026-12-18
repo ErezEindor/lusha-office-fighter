@@ -236,9 +236,11 @@ function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f
 // Each entry: [name, kind]. Kinds share one animation each; a fighter's sheet B frames gr1a..gr4b (tier, beat)
 // replace the stand-in poses, and the victim uses sheet V frames (flipped, heldflat, heldup, shoulders, slammed,
 // headdrop) when present. How each kind moves is in MOVES below. Erez keeps his own tiered set (W.D.set).
-const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL SPIN','tornado'],['THE SESAME DESTROYER','destroyer']],
- shahar:[['FLIP THE PATTY','toss'],['SIDE B SUPLEX','suplex'],['GRILL SLAM','slam'],['WELL DONE','bomb']],
- yair:[['ROADIE TOSS','toss'],['FEEDBACK SUPLEX','suplex'],['THE AMP STACK SLAM','slam'],['HEADLINER','bomb']]};
+// A 5th entry, when there is one, is the heavy move once the opponent is weak (FWD+grab under a third of his health).
+// The 5th moves and Shahar's GRILL SLAM follow the phases of classic arcade moves: grab, lift, turn, contact.
+const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL SPIN','tornado'],['THE SESAME DESTROYER','destroyer'],['HUMMUS DIP','neckbreaker']],
+ shahar:[['FLIP THE PATTY','toss'],['SIDE B SUPLEX','suplex'],['GRILL SLAM','powerslam'],['WELL DONE','bomb'],['CUTTING BOARD','backbreaker']],
+ yair:[['ROADIE TOSS','toss'],['FEEDBACK SUPLEX','suplex'],['THE AMP STACK SLAM','slam'],['HEADLINER','bomb'],['FINAL CHORUS','piledriver']]};
 // MOVES: each grapple kind is a list of steps, played by mvAt() in matches and in the move editor (index.html#editor),
 // so what is tuned in the editor is exactly what happens in a match. The editor's "Copy all moves" gives this object.
 // A step lasts d frames (60 a second). Attacker: a = sheet B beat ('a','b','c' -> frame gr<tier><beat>) or a pose name,
@@ -294,6 +296,33 @@ let MOVES={
   {"d":12,"a":"b","af":"thrown","vs":"l","v":"headdrop","dx":11,"dz":32,"az":55,"tw":1},
   {"d":29,"a":"c","af":"down","ev":"impact","dx":14,"r":0.3},
   {"d":28,"a":"idle"}]},
+ "backbreaker":{"s":[
+  {"d":20,"a":"a","af":"grab","vs":"h","dx":20,"tw":1},
+  {"d":22,"a":"a","af":"lift","vs":"l","v":"heldflat","dx":14,"dz":30,"tw":1},
+  {"d":12,"a":"b","af":"lift","vs":"l","v":"heldflat","dx":8,"dz":46,"r":0.25,"tw":1},
+  {"d":10,"a":"c","af":"getup","vs":"l","v":"slammed","dx":6,"dz":20,"ev":"shake","tw":1},
+  {"d":14,"a":"c","af":"getup","vs":"l","v":"slammed","dx":10,"dz":22,"tw":1},
+  {"d":18,"a":"c","af":"getup","ev":"impact","dx":30,"r":0.6},
+  {"d":20,"a":"idle"}]},
+ "powerslam":{"s":[
+  {"d":22,"a":"a","af":"lift","vs":"l","v":"heldflat","dx":16,"dz":20,"tw":1},
+  {"d":16,"a":"a","af":"lift","vs":"l","v":"heldflat","dx":16,"dz":42,"tw":1},
+  {"d":10,"a":"b","af":"thrown","vs":"l","v":"slammed","dx":28,"dz":18,"az":10,"ar":0.5,"tw":1},
+  {"d":26,"a":"c","af":"down","ev":"impact","dx":32},
+  {"d":22,"a":"idle"}]},
+ "piledriver":{"heavy":1,"s":[
+  {"d":22,"a":"a","af":"grab","vs":"h","dx":18,"tw":1},
+  {"d":24,"a":"a","af":"lift","vs":"l","v":"heldup","dx":14,"dz":8,"tw":1,"arc":18},
+  {"d":20,"a":"b","af":"lift","vs":"l","v":"heldup","dx":8,"dz":24,"tw":1},
+  {"d":9,"a":"c","af":"getup","vs":"l","v":"headdrop","dx":8,"dz":2,"ev":"shake"},
+  {"d":24,"a":"c","af":"getup","ev":"impact","dx":18,"r":0.3},
+  {"d":24,"a":"idle"}]},
+ "neckbreaker":{"s":[
+  {"d":18,"a":"a","af":"grab","vs":"h","dx":18,"tw":1},
+  {"d":14,"a":"b","af":"grab","vs":"h","dx":12,"r":-0.35,"tw":1},
+  {"d":11,"a":"b","af":"thrown","az":10,"ar":-0.4,"vs":"l","v":"slammed","dx":16,"dz":14,"tw":1},
+  {"d":26,"a":"c","af":"down","ev":"impact","dx":26,"r":-0.4},
+  {"d":22,"a":"idle"}]},
  "jab":{"type":"strike","s":[
   {"d":3,"a":"jab"},
   {"d":4,"a":"jab","hit":1,"hx":-6,"hw":50,"hy":56,"hh":22,"dmg":3,"kind":"light"},
@@ -323,15 +352,16 @@ function mvAt(k,t){const S=MOVES[k].s;let i=0,t0=0;while(i<S.length-1&&t>=t0+(S[
 // a strike step's pose: the frame if the atlas has it, a pose drawF knows, or the fallback
 const PSEUDO=new Set(['jab','kick','walk','run','idle','down','win','taunt','grab','lift','thrown','hit']);
 function stPose(L,s){const r=L.fr||{};return r[s.a]?s.a:PSEUDO.has(s.a)?s.a:(s.af||'idle')}
-function mvPose(L,s,i){if(s.a==='a'||s.a==='b'||s.a==='c'){const n='gr'+(i+1)+s.a;return L.fr&&L.fr[n]?n:(s.af||'grab')}return s.a||'idle'}
+function mvPose(L,s,i){if(s.a==='a'||s.a==='b'||s.a==='c'){const n='gr'+(i+1)+s.a;return L.fr&&L.fr[n]?n:(s.af||'grab')}
+ if(s.a&&s.af&&!PSEUDO.has(s.a)&&!(L.fr&&L.fr[s.a]))return s.af;return s.a||'idle'}
 // the victim's pose while held, as in a match (fpose 'held' / 'lifted')
 function mvVPose(L,s){const r=L.fr||{};if(s.v&&r[s.v])return s.v;return s.vs==='l'?(r.heldflat?'heldflat':'thrown'):(r.facelocked?'facelocked':'grab')}
-function grapTier(L,mt){const r=L.hp/L.max;return r>.66?0:r>.33?(mt==='heavy'?2:1):3}
+function grapTier(L,mt,n){const r=L.hp/L.max;return r>.66?0:r>.33?(mt==='heavy'?2:1):mt==='heavy'&&n>4?4:3}
 // the names a hold would do right now, for the hint line: [F, FWD+F]
-function grapNames(W,L){const G2=GRAP[W.k];if(G2)return[G2[grapTier(L,'light')][0],G2[grapTier(L,'heavy')][0]];
+function grapNames(W,L){const G2=GRAP[W.k];if(G2)return[G2[grapTier(L,'light',G2.length)][0],G2[grapTier(L,'heavy',G2.length)][0]];
  if(W.D.set){const r=L.hp/L.max,m=r>.66?['dropk','hrana']:r>.33?['snap','belly']:['ddt','ddt'];return m.map(k=>W.D[k])}return[W.D.light,W.D.heavy]}
 function doMove(W,L,mt){
- if(GRAP[W.k]&&(mt==='light'||mt==='heavy')){const i=grapTier(L,mt),[nm,kind]=GRAP[W.k][i];
+ if(GRAP[W.k]&&(mt==='light'||mt==='heavy')){const i=grapTier(L,mt,GRAP[W.k].length),[nm,kind]=GRAP[W.k][i];
   set(W,'mv',mvLen(kind));W.mt='g';W.prevP=null;W.recT=null;W.trail=[];W.mi=-1;W.vdone=0;W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
   ban(nm+'!',60);snd('grab');return}
  if(W.D.set&&(mt==='light'||mt==='heavy')){const r=L.hp/L.max;mt=r>.66?(mt==='light'?'dropk':'hrana'):r>.33?(mt==='light'?'snap':'belly'):'ddt'}
@@ -349,10 +379,10 @@ function moveUpd(W,L){
  const end=()=>{if(t>=W.dur){set(W,'idle');W.pose=null;W.z=0;L.vp=null}};
  const hold=(dx,dz)=>{L.st='held';L.x=W.x+f*dx;L.y=W.y+.5;L.z=dz||0};
  const arc=(a,x0,x1,h)=>{L.st='lifted';const e=a*a*(3-2*a);L.x=W.x+f*(x0+(x1-x0)*e);L.y=W.y+.5;L.z=Math.sin(a*Math.PI)*h+(1-a)*8};
- if(W.mt==='g'){const M=MOVES[W.gk],o=mvAt(W.gk,W.t),st=o.s,i=W.gi,g2=W.gf,big=i===3;
+ if(W.mt==='g'){const M=MOVES[W.gk],o=mvAt(W.gk,W.t),st=o.s,i=W.gi,g2=W.gf,big=i>=3;
   W.f=g2;W.z=o.az;W.rot=o.ar;W.spx=st.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;W.pose=mvPose(W.L,st,i);
   for(let j=W.mi+1;j<=o.i;j++){const e=M.s[j];
-   if(e.ev==='impact'&&!W.vdone){W.vdone=1;impact([12,15,17,21][i],W.x+g2*(+e.dx||0),big);if(e.vf)L.f=g2;if(big&&M.heavy)G.hs=12}
+   if(e.ev==='impact'&&!W.vdone){W.vdone=1;impact([12,15,17,21,22][i],W.x+g2*(+e.dx||0),big);if(e.vf)L.f=g2;if(big&&M.heavy)G.hs=12}
    else if(e.ev==='shake')G.shake=Math.max(G.shake,3)}
   W.mi=o.i;
   if(!W.vdone){L.st=st.vs==='l'?'lifted':'held';L.x=W.x+g2*o.dx;L.z=o.dz;L.vp=st.v||null;L.rot=o.r;L.spx=W.spx;L.bk=o.bk;L.y=W.y+(o.bk?-.5:.5)}
@@ -801,7 +831,7 @@ function edSet(k,v){const s=MOVES[ED.k].s[ED.sel];if(v===''||v===0||v===false||v
 function edGo(j){const S=MOVES[ED.k].s;ED.sel=Math.max(0,Math.min(S.length-1,j));ED.play=0;ED.t=S.slice(0,ED.sel).reduce((n,s)=>n+(s.d|0),0);edForm()}
 function edBuild(){const fs=['erez','lahav','shahar','yair'].filter(k=>LOOKS[k]),ks=Object.keys(MOVES);
  const d=document.createElement('div');d.id='ed';d.innerHTML='<style>#ed{background:#16161f;color:#eee;padding:12px;border-radius:12px;margin:12px 0;font:14px/1.4 system-ui,sans-serif}#ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#ed select,#ed input,#ed button{font:inherit;font-size:16px;min-height:36px}#ed button{background:#2c2c3c;color:#fff;border:1px solid #556;border-radius:8px;padding:4px 10px;cursor:pointer}#ed #ed-steps{display:flex;gap:3px}#ed #ed-steps button{min-width:28px;padding:4px 2px}#ed #ed-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:8px 0}#ed #ed-form label{display:flex;justify-content:space-between;gap:6px;align-items:center}#ed #ed-form input[type=number]{width:80px}#ed #ed-form select{max-width:130px}#ed textarea{width:100%;height:140px;font:12px monospace;background:#0c0c12;color:#cfe}#ed p{margin:6px 0;color:#aab}</style>'
-  +'<div class="row"><b>Move editor</b> <label>Attacker <select id="ed-atk">'+edOpts(fs,ED.atk)+'</select></label><label>Victim <select id="ed-vic">'+edOpts(fs,ED.vic)+'</select></label><label>Move <select id="ed-k">'+edOpts(ks,ED.k)+'</select></label><label>Tier <select id="ed-tier">'+edOpts([[0,'1 healthy'],[1,'2 hurt'],[2,'3 hurt, forward'],[3,'4 weak']],ED.tier)+'</select></label></div>'
+  +'<div class="row"><b>Move editor</b> <label>Attacker <select id="ed-atk">'+edOpts(fs,ED.atk)+'</select></label><label>Victim <select id="ed-vic">'+edOpts(fs,ED.vic)+'</select></label><label>Move <select id="ed-k">'+edOpts(ks,ED.k)+'</select></label><label>Tier <select id="ed-tier">'+edOpts([[0,'1 healthy'],[1,'2 hurt'],[2,'3 hurt, forward'],[3,'4 weak'],[4,'5 weak, forward']],ED.tier)+'</select></label></div>'
   +'<div class="row"><button id="ed-play">Pause</button><button id="ed-prev">&lt; Frame</button><button id="ed-next">Frame &gt;</button><label>Speed <select id="ed-spd">'+edOpts([[.25,'1/4'],[.5,'1/2'],[1,'Full']],ED.spd)+'</select></label><label><input type="checkbox" id="ed-onion" checked> Ghost of the previous step</label></div>'
   +'<div class="row"><label>Reference picture <input type="file" id="ed-reffile" accept="image/*"></label><label>Fade <input type="range" id="ed-refop" min="0" max="100" value="50"></label><label>Size <input type="range" id="ed-refsc" min="20" max="300" value="100"></label><label><input type="checkbox" id="ed-reftop"> Over the fighters</label><button id="ed-refclear">Remove picture</button><label>Strike target distance <input type="number" id="ed-gap" value="36" step="1" style="width:70px"></label></div>'
   +'<input type="range" id="ed-scrub" min="0" value="0" step="1" style="width:100%" aria-label="Frame">'

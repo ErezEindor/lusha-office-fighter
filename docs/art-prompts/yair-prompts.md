@@ -8,6 +8,7 @@ Attach Yair's reference sprite, paste the prompt and the negative prompt. Do the
 | B | hurt STRIKE | FEEDBACK SUPLEX (vertical suplex) | held upside down, slammed | facelock-piledriver-setup-1, suplex-air, backbreaker-4-mat-contact |
 | B | hurt GRAB | THE AMP STACK SLAM (power slam) | held upside down, slammed | backbreaker-1-grab, backbreaker-2-lift, backbreaker-4-mat-contact, running-powerslam-2 |
 | B | weak | HEADLINER (powerbomb) | on shoulders, slammed | tombstone-1-setup, tombstone-2-lift, backbreaker-4-mat-contact |
+| B | weak FWD | FINAL CHORUS (piledriver) | held upside down, head drop | tombstone-1-setup, tombstone-2-lift, tombstone-3-drop |
 | E | head STRIKE | DRUM SOLO (ground punches) | down | punch-exchange |
 | E | head GRAB | SOUNDCHECK (camel clutch) | camel clutch | sleeper (real photo for the seated hold) |
 | E | legs STRIKE | ENCORE DROP (leg drop) | down | elbow-drop-pointing, flying-elbow-impact |
@@ -49,6 +50,25 @@ Bottom row, left to right:
 **Negative prompt:** `second character, opponent, props, instrument, guitar, bass, strap, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr2a,gr2b,gr3a,gr3b,gr4a,gr4b`
+
+## Sheet B5: FINAL CHORUS (3 poses, new)
+His heavy move once the opponent is weak (FWD+grab). Attach his sprite and the reference pictures tombstone-1-setup, tombstone-2-lift, tombstone-3-drop, in that order, with the line below about pose references.
+Save as: `yair_B5.png`. Frame names: `gr5a,gr5b,gr5c`
+
+**Prompt:**
+```
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+The extra attached images are pose references only, one per pose, in order: copy body positions and technique, not the people, costumes, logos or background.
+Pure flat #00FF00 green background. 1500x600. Exactly 3 separate poses side by side, evenly spaced, never touching, same scale. Only this one character: no opponent (mime the hold as if someone were there).
+No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
+No instruments and no props. Empty hands.
+
+Left to right:
+1. GRAB: facing right, bent forward over an invisible opponent, both arms wrapped around the invisible opponent's waist from the front, knees bent.
+2. LIFT: standing straight, holding an invisible opponent upside down against his chest, arms locked around the invisible waist, chin up, braced.
+3. CONTACT: dropped straight down onto both knees, back straight, arms still locked around the invisible waist in front of his chest.
+```
+**Negative prompt:** `second character, opponent, props, instrument, text, numbers, labels, ground, shadow, green, cartoon, chibi, big head, comic expression, big grin, goofy, exaggerated pose, rubbery limbs, squash and stretch`
 
 ## Sheet E: opponent down (head and legs)
 Slots 1-4 at the head, 5-8 at the legs, 9 pulling up, 10 ankle drag.

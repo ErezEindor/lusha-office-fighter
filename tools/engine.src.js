@@ -198,10 +198,12 @@ function hit(A,D,d,kind){
  burst(D.x-dir*8,D.y-60,YL,kind==='down'?14:8);if(kind==='down')ring(D.x,D.y-2,'#fff');if(d>=8)pop(word(),D.x,D.y-104);
  if(kind==='down')knock(D,dir);else{set(D,'hit',kind==='stagger'?26:14);D.hk=kind;D.vx=dir*(kind==='stagger'?2.4:1.3);D.vy=0}
 }
-function att(F,O,reach,d,kind){
+const DKHIT={hx:-6,hw:50,dmg:10,kind:'down'};// the running dropkick's hitbox (not a table yet)
+// a strike step connects when the opponent's middle is inside its hitbox (and close enough in depth)
+function att(F,O,st){
  if(F.hitDone||!STANDING(O)||Math.abs(O.y-F.y)>12)return;
- const dx=(O.x-F.x)*F.f;
- if(dx>-6&&dx<reach+14){F.hitDone=true;hit(F,O,Math.round(d*(.85+F.D.pow*.05)),kind);if(F.st==='jab')F.comboT=26}
+ const dx=(O.x-F.x)*F.f,x0=+st.hx||0;
+ if(dx>x0&&dx<x0+(+st.hw||0)){F.hitDone=true;hit(F,O,Math.round((+st.dmg||0)*(.85+F.D.pow*.05)),st.kind||'light');if(F.st==='jab')F.comboT=26}
 }
 function land(F){
  if(F.st==='dropkick'){set(F,'down',26);dust(F.x,F.y);snd('thud');return}
@@ -246,6 +248,9 @@ const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL
 // vf 1 = he ends facing the same way as the attacker. tw 1 = glide to the next step's numbers; arc/aarc = extra height
 // for the victim/attacker in the middle of the glide; ph/spin = turn the pair round (in half turns) during the step.
 // ev 'impact' = the victim lands here (dx is where), 'shake' = a small screen shake. heavy 1 = a longer hit stop at tier 4.
+// Strikes (type 'strike', the first of the Versus moves): a step with hit 1 can connect. Its hitbox runs hx..hx+hw in
+// front of the attacker and hy..hy+hh above the floor (height is for Versus crouching; the ring only checks depth);
+// dmg and kind ('light', 'stagger', 'down') say what it does. down 1 = it only hits a fighter lying on the mat.
 let MOVES={
  "toss":{"s":[
   {"d":18,"a":"a","af":"grab","vs":"h","dx":22,"tw":1},
@@ -289,7 +294,23 @@ let MOVES={
   {"d":17,"a":"b","af":"thrown","vs":"l","v":"heldup","dx":18,"dz":18,"az":30,"tw":1},
   {"d":12,"a":"b","af":"thrown","vs":"l","v":"headdrop","dx":11,"dz":32,"az":55,"tw":1},
   {"d":29,"a":"c","af":"down","ev":"impact","dx":14,"r":0.3},
-  {"d":28,"a":"idle"}]}
+  {"d":28,"a":"idle"}]},
+ "jab":{"type":"strike","s":[
+  {"d":3,"a":"jab"},
+  {"d":4,"a":"jab","hit":1,"hx":-6,"hw":50,"hy":56,"hh":22,"dmg":3,"kind":"light"},
+  {"d":7,"a":"jab"}]},
+ "jab3":{"type":"strike","s":[
+  {"d":5,"a":"jab"},
+  {"d":5,"a":"jab","hit":1,"hx":-6,"hw":54,"hy":56,"hh":22,"dmg":6,"kind":"down"},
+  {"d":12,"a":"jab"}]},
+ "kick":{"type":"strike","s":[
+  {"d":8,"a":"kick"},
+  {"d":5,"a":"kick","hit":1,"hx":-6,"hw":56,"hy":36,"hh":24,"dmg":8,"kind":"stagger"},
+  {"d":11,"a":"kick"}]},
+ "stomp":{"type":"strike","down":1,"s":[
+  {"d":9,"a":"stomp","af":"kick"},
+  {"d":1,"a":"stomp","af":"kick","hit":1,"hx":-52,"hw":104,"hy":0,"hh":14,"dmg":4,"kind":"light"},
+  {"d":10,"a":"stomp","af":"kick"}]}
 };
 const MOVES0=JSON.stringify(MOVES);
 function mvLen(k){return MOVES[k].s.reduce((n,s)=>n+(s.d|0),0)}
@@ -300,6 +321,9 @@ function mvAt(k,t){const S=MOVES[k].s;let i=0,t0=0;while(i<S.length-1&&t>=t0+(S[
  if(s.spin){const a=((+s.ph||0)+u*s.spin)*Math.PI,c=Math.cos(a);o.c=c;o.dx*=c;o.bk=Math.sin(a)<=0}
  return o}
 // the attacker's pose for a step: his sheet B frame for this tier and beat, or the fallback
+// a strike step's pose: the frame if the atlas has it, a pose drawF knows, or the fallback
+const PSEUDO=new Set(['jab','kick','walk','run','idle','down','win','taunt','grab','lift','thrown','hit']);
+function stPose(L,s){const r=L.fr||{};return r[s.a]?s.a:PSEUDO.has(s.a)?s.a:(s.af||'idle')}
 function mvPose(L,s,i){if(s.a==='a'||s.a==='b'||s.a==='c'){const n='gr'+(i+1)+s.a;return L.fr&&L.fr[n]?n:(s.af||'grab')}return s.a||'idle'}
 // the victim's pose while held, as in a match (fpose 'held' / 'lifted')
 function mvVPose(L,s){const r=L.fr||{};if(s.v&&r[s.v])return s.v;return s.vs==='l'?(r.heldflat?'heldflat':'thrown'):(r.facelocked?'facelocked':'grab')}
@@ -444,7 +468,7 @@ function upd(F,O){
  F.t++;if(F.flash>0)F.flash--;if(F.lag>F.hp)F.lag=Math.max(F.hp,F.lag-.4);if(F.comboT>0)F.comboT--;
  const c=F.c,pr=k=>c[k]&&!F.pc[k],fw=()=>(F.f>0?c.right:c.left);
  if(F.st==='fall'||F.st==='dropkick'){F.vz-=.32;F.z+=F.vz;F.x+=F.vx;F.y+=F.vy;
-  if(F.st==='dropkick'&&F.t>=3&&F.t<=20)att(F,O,30,10,'down');
+  if(F.st==='dropkick'&&F.t>=3&&F.t<=20)att(F,O,DKHIT);
   if(F.z<=0){F.z=0;F.vz=0;land(F)}clampF(F);return}
  if(FROZEN.has(F.st)){if(F.st==='mv'){moveUpd(F,O);clampF(F);clampF(O)}if(F.st==='hold')holdUpd(F,O);return}
  F.x+=F.vx;F.y+=F.vy;const r=clampF(F);
@@ -456,9 +480,9 @@ function upd(F,O){
    if(pr('t')){const[cx,cy]=CORNER[F.team];if(Math.hypot(F.x-cx,(F.y-cy)*1.4)<40&&tag(F))return;const pc=nearPost(F);if(pc)return climbStart(F,pc);set(F,'taunt',44);F.vx=F.vy=0;pop(F.D.taunt,F.x,F.y-108,YL);snd(F.D.bass?'bass':'taunt');return}
    if(pr('g')){if(ds&&ad<50&&ady<18)return pinStart(F,O);if((O.st==='twhiff'||O.st==='taunt')&&ad<44&&ady<14)return rollUp(F,O);if(STANDING(O)&&ad<38&&ady<12)return lockUp(F,O);set(F,'twhiff',16);F.vx=F.vy=0;snd('swish');return}
    if(pr('s')){F.vx=F.vy=0;
-    if(ds&&ad<48&&ady<16){set(F,'stomp',20);snd('swish');return}
-    if(fw()&&F.comboT<=0){set(F,'kick',24);snd('swish');return}
-    F.cs=F.comboT>0&&F.cs<3?F.cs+1:1;F.comboT=0;set(F,'jab',F.cs===3?22:14);snd('swish');return}
+    if(ds&&ad<48&&ady<16){set(F,'stomp',mvLen('stomp'));F.sk='stomp';snd('swish');return}
+    if(fw()&&F.comboT<=0){set(F,'kick',mvLen('kick'));F.sk='kick';snd('swish');return}
+    F.cs=F.comboT>0&&F.cs<3?F.cs+1:1;F.comboT=0;F.sk=F.cs===3?'jab3':'jab';set(F,'jab',mvLen(F.sk));snd('swish');return}
    if(pr('r')){let mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);if(!mx&&!my)mx=F.f;const n=Math.hypot(mx,my);F.vx=mx/n*2.8;F.vy=my/n*1.8;F.rb=0;set(F,'run');if(mx)F.f=Math.sign(mx);return}
    const mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);
    if(mx||my){const n=Math.hypot(mx,my),s=.9+F.D.spd*.2;F.vx=mx/n*s;F.vy=my/n*s*.7;if(F.st!=='walk')set(F,'walk')}else{F.vx=F.vy=0;if(F.st!=='idle')set(F,'idle')}
@@ -480,7 +504,7 @@ function upd(F,O){
     F.svx=vx;F.svy=vy;F.vx=F.vy=0;F.ropeT=7;G.rope=16;snd('rope');break}
    if(pr('s')){set(F,'dropkick',40);F.vz=2.6;F.z=1;snd('kick');return}
    if(pr('g')&&O.st==='taunt'&&ad<44&&ady<14){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
-   if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
+   if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.sk='jab';F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
    if(pr('r')||F.rb>3||F.t>240){set(F,'idle');F.vx=F.vy=0;return}
    if(O.st==='taunt'&&ad<30&&ady<12&&Math.sign(dx)===Math.sign(F.vx)){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
    if(STANDING(O)&&O.st!=='run'&&ad<26&&ady<10&&Math.sign(dx)===Math.sign(F.vx)){hit(F,O,5,'down');set(F,'idle');F.vx=F.vy=0}
@@ -490,9 +514,9 @@ function upd(F,O){
    if(F.t>150){set(F,'idle');F.vx=0}
    if(F.rb&&ad<24&&ady<12&&STANDING(O)&&!['jab','kick'].includes(O.st)){set(F,'hit',14);F.vx=-F.vx*.3}
    break}
-  case'jab':{const t=F.t,a=F.cs===3?[5,9]:[3,6];if(t>=a[0]&&t<=a[1])att(F,O,F.cs===3?34:30,F.cs===3?6:3,F.cs===3?'down':'light');F.vx*=.8;if(t>=F.dur){set(F,'idle');F.vx=0}break}
-  case'kick':{if(F.t>=8&&F.t<=12)att(F,O,36,8,'stagger');if(F.t>=F.dur)set(F,'idle');break}
-  case'stomp':{if(F.t===9&&O.st==='down'&&ad<52&&ady<18){dmg(F,O,4);O.t=Math.max(0,O.t-12);O.flash=3;G.shake=2;snd('hit');burst(O.x,O.y-8,'#fff',6)}if(F.t>=F.dur)set(F,'idle');break}
+  case'jab':{const st=mvAt(F.sk||'jab',F.t).s;if(st.hit)att(F,O,st);F.vx*=.8;if(F.t>=F.dur){set(F,'idle');F.vx=0}break}
+  case'kick':{const st=mvAt(F.sk||'kick',F.t).s;if(st.hit)att(F,O,st);if(F.t>=F.dur)set(F,'idle');break}
+  case'stomp':{const st=mvAt(F.sk||'stomp',F.t).s,dx=(O.x-F.x)*F.f;if(st.hit&&!F.hitDone&&O.st==='down'&&dx>(+st.hx||0)&&dx<(+st.hx||0)+(+st.hw||0)&&ady<18){F.hitDone=true;dmg(F,O,+st.dmg||0);O.t=Math.max(0,O.t-12);O.flash=3;G.shake=2;snd('hit');burst(O.x,O.y-8,'#fff',6)}if(F.t>=F.dur)set(F,'idle');break}
   case'shock':{if(F.t===22)pop(['THAT WAS THREE!','COME ON, REF!','HOW?!'][(G.fr>>3)%3],F.x,F.y-96,YL);if(F.t>=F.dur)set(F,'idle');break}
   case'taunt':{if(F.t===22){F.meter=Math.min(100,F.meter+10);chkMeter(F);G.hype=Math.max(G.hype,40)}if(F.D.bass&&F.t%8===0)note(F.x,F.y-96);if(F.t>=F.dur)set(F,'idle');break}
   case'twhiff':case'hit':{F.vx*=.82;F.vy*=.82;if(F.t>=F.dur){set(F,'idle');F.vx=F.vy=0}break}
@@ -593,7 +617,7 @@ function frontRopes(){
 }
 function shadow(x,y,w=28){g.globalAlpha=.35;R(x-w/2,y-2,w,4,'#000');g.globalAlpha=1}
 function fpose(F){
- switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':return'jab';case'kick':return'kick';case'stomp':return F.L.fr&&F.L.fr.stomp?'stomp':'kick';case'dropkick':return'dropkick';case'taunt':return'taunt';
+ switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':case'kick':case'stomp':return stPose(F.L,mvAt(F.sk||F.st,F.t).s);case'dropkick':return'dropkick';case'taunt':return'taunt';
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.vp&&r[F.vp])return F.vp;if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
   case'twhiff':return F.dizzy?'hit':'grab';case'hold':return F.dizzy?'hit':F.L.fr&&F.L.fr.facelock?'facelock':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
@@ -731,11 +755,12 @@ function mkBackRightSide(){const c=document.createElement('canvas');c.width=W;c.
 /* ---------- move editor (index.html#editor) ----------
    Step through a grapple move frame by frame with any two fighters, nudge the victim into place and change every
    number of a step. Edits are kept in this browser; "Copy all moves" gives the MOVES object to paste into the engine. */
-const ED={atk:'lahav',vic:'shahar',k:'armdrag',tier:0,t:0,play:1,spd:.5,sel:0,onion:1,el:null};
+const ED={atk:'lahav',vic:'shahar',k:'armdrag',tier:0,t:0,play:1,spd:.5,sel:0,onion:1,el:null,gap:36,
+ ref:null,refOp:.5,refSc:1,refX:0,refY:0,refTop:0};// ref: a picture loaded from your computer to line moves up against (never saved)
 const ED_KEY='lof.moves.v1';
 function edSave(){try{localStorage.setItem(ED_KEY,JSON.stringify(MOVES))}catch(e){}}
 function edLoad(){try{const m=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(m)for(const k in MOVES)if(m[k]&&Array.isArray(m[k].s)&&m[k].s.length)MOVES[k]=m[k]}catch(e){}}
-function edJSON(){return '{\n'+Object.entries(MOVES).map(([k,m])=>' "'+k+'":{'+(m.heavy?'"heavy":1,':'')+'"s":[\n'+m.s.map(x=>'  '+JSON.stringify(x)).join(',\n')+']}').join(',\n')+'\n}'}
+function edJSON(){return '{\n'+Object.entries(MOVES).map(([k,m])=>' "'+k+'":{'+(m.type?'"type":"'+m.type+'",':'')+(m.down?'"down":1,':'')+(m.heavy?'"heavy":1,':'')+'"s":[\n'+m.s.map(x=>'  '+JSON.stringify(x)).join(',\n')+']}').join(',\n')+'\n}'}
 function edStep(){const n=mvLen(ED.k);if(ED.play){ED.t+=ED.spd;if(ED.t>=n+30)ED.t=0}
  const i=mvAt(ED.k,Math.min(ED.t,n-.001)).i;if(i!==ED.sel){ED.sel=i;edForm()}if(ED.el)edSync()}
 function edPair(o,al,imp){const A=LOOKS[ED.atk],V=LOOKS[ED.vic],x=150,y=172,s=o.s,spx=s.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;
@@ -743,11 +768,23 @@ function edPair(o,al,imp){const A=LOOKS[ED.atk],V=LOOKS[ED.vic],x=150,y=172,s=o.
   if(al===1)shadow(x+o.dx,y,s.vs==='l'?20:28);XF={r:o.r,sx:spx,sy:1,a:al};drawF(V,x+o.dx,y-o.dz,-1,mvVPose(V,s),G.fr,false)};
  const da=()=>{if(al===1)shadow(x,y);XF={r:o.ar,sx:spx,sy:1,a:al};drawF(A,x,y-o.az,1,mvPose(A,s,ED.tier),G.fr,false)};
  const front=imp?0:o.bk?0:1;if(front){da();dv()}else{dv();da()}XF={r:0,sx:1,sy:1,a:1}}
-function edDraw(){if(BGR)g.drawImage(BGR,0,0);const S=MOVES[ED.k].s,n=mvLen(ED.k),t=Math.min(ED.t,n-.001),o=mvAt(ED.k,t);
+function edRef(){const im=ED.ref;if(!im)return;const sc=224/im.height*ED.refSc;g.globalAlpha=ED.refOp;g.imageSmoothingEnabled=true;
+ g.drawImage(im,192-im.width*sc/2+ED.refX,112-im.height*sc/2+ED.refY,im.width*sc,im.height*sc);g.imageSmoothingEnabled=false;g.globalAlpha=1}
+// a strike: the attacker, a target standing (or lying, for a down-only move) ED.gap px in front, and the hitbox
+function edStrike(o){const A=LOOKS[ED.atk],V=LOOKS[ED.vic],x=150,y=172,s=o.s,dn=MOVES[ED.k].down,vx=x+ED.gap;
+ shadow(vx,y);drawF(V,vx,y,-1,dn?'down':'idle',G.fr,false);shadow(x,y);drawF(A,x,y,1,stPose(A,s),G.fr,false);
+ if(s.hit){const x0=x+(+s.hx||0),w=+s.hw||0,top=y-(+s.hy||0)-(+s.hh||0),h=+s.hh||0,on=ED.gap>(+s.hx||0)&&ED.gap<(+s.hx||0)+w;
+  g.globalAlpha=.18;R(x0,top,w,h,on?'#ff3048':'#ffb000');g.globalAlpha=1;R(x0,top,w,1,'#fff');R(x0,top+h-1,w,1,'#fff');R(x0,top,1,h,'#fff');R(x0+w-1,top,1,h,'#fff');
+  otxt(on?'HIT  '+(s.dmg||0)+' '+(s.kind||'light').toUpperCase():'MISS',x0+w/2,top-12,7,on?YL:'#fff','center')}
+ R(vx,y+4,1,4,'#fff')}
+function edDraw(){if(BGR)g.drawImage(BGR,0,0);if(!ED.refTop)edRef();
+ if(MOVES[ED.k].type==='strike'){const S=MOVES[ED.k].s,n=mvLen(ED.k),t=Math.min(ED.t,n-.001),o=mvAt(ED.k,t);edStrike(o);if(ED.refTop)edRef();
+  R(0,0,W,14,'#000a');otxt('MOVE EDITOR  '+ED.k.toUpperCase()+'  STEP '+(o.i+1)+'/'+S.length+'  FRAME '+Math.floor(t)+'/'+n+(ED.play?'':'  PAUSED'),6,3,7,'#fff');return}
+ const S=MOVES[ED.k].s,n=mvLen(ED.k),t=Math.min(ED.t,n-.001),o=mvAt(ED.k,t);
  // once the impact step is reached the victim lies where he landed
  let t0=0,imp=null;for(const s of S){if(s.ev==='impact'&&t>=t0){imp={x:+s.dx||0,f:s.vf?1:-1};break}t0+=s.d|0}
  if(ED.onion&&!ED.play&&o.i>0){const p=mvAt(ED.k,o.t0-.001);let q=0,pi=null;for(const s of S){if(s.ev==='impact'&&o.t0-.001>=q){pi={x:+s.dx||0,f:s.vf?1:-1};break}q+=s.d|0}edPair(p,.3,pi)}
- edPair(o,1,imp);
+ edPair(o,1,imp);if(ED.refTop)edRef();
  R(0,0,W,14,'#000a');otxt('MOVE EDITOR  '+ED.k.toUpperCase()+'  STEP '+(o.i+1)+'/'+S.length+'  FRAME '+Math.floor(t)+'/'+n+(ED.play?'':'  PAUSED'),6,3,7,'#fff');
  if(o.s.ev==='impact')otxt('IMPACT',192,40,10,YL,'center')}
 function edEl(id){return document.getElementById('ed-'+id)}
@@ -755,11 +792,13 @@ function edOpts(list,v){return list.map(o=>{const[val,lab]=Array.isArray(o)?o:[o
 const ED_F=[['d','Frames','n',1],['a','Attacker pose','a'],['af','If frame missing','af'],['az','Attacker height','n',1],['ar','Attacker turn','n',.05],['aarc','Attacker hop','n',1],
  ['vs','Victim','vs'],['v','Victim pose','v'],['dx','Victim across','n',1],['dz','Victim height','n',1],['r','Victim turn','n',.05],['arc','Victim arc','n',1],
  ['bk','Victim behind','c'],['tw','Glide to next step','c'],['ph','Spin start','n',.1],['spin','Spin (half turns)','n',.1],['ev','Event','ev'],['vf','Victim ends facing same way','c']];
-function edForm(){if(!ED.el)return;const s=MOVES[ED.k].s[ED.sel];if(!s)return;const A=Object.keys(LOOKS[ED.atk].fr||{}),V=Object.keys(LOOKS[ED.vic].fr||{});
- edEl('form').innerHTML='<b>Step '+(ED.sel+1)+'</b>'+ED_F.map(([k,lab,ty,stp])=>{let inp;
+const ED_FS=[['d','Frames','n',1],['a','Pose','pa'],['af','If frame missing','af'],['hit','Can hit','c'],['dmg','Damage','n',1],['kind','Hit makes them','kind'],
+ ['hx','Hitbox from','n',1],['hw','Hitbox width','n',1],['hy','Hitbox from floor','n',1],['hh','Hitbox height','n',1]];
+function edForm(){if(!ED.el)return;const s=MOVES[ED.k].s[ED.sel];const strike=MOVES[ED.k].type==='strike';if(!s)return;const A=Object.keys(LOOKS[ED.atk].fr||{}),V=Object.keys(LOOKS[ED.vic].fr||{});
+ edEl('form').innerHTML='<b>Step '+(ED.sel+1)+'</b>'+(strike?ED_FS:ED_F).map(([k,lab,ty,stp])=>{let inp;
   if(ty==='n')inp='<input type="number" step="'+stp+'" data-f="'+k+'" value="'+(s[k]??0)+'">';
   else if(ty==='c')inp='<input type="checkbox" data-f="'+k+'"'+(s[k]?' checked':'')+'>';
-  else{const L=ty==='a'?[['a','beat a (gr'+(ED.tier+1)+'a)'],['b','beat b (gr'+(ED.tier+1)+'b)'],['c','beat c (gr'+(ED.tier+1)+'c)'],...A]:ty==='af'?['',...A]:ty==='vs'?[['h','held, standing'],['l','lifted']]:ty==='v'?[['','(normal held pose)'],...V]:[['','none'],'impact','shake'];
+  else{const L=ty==='pa'?[...new Set(['jab','kick','idle','walk','grab',...A])]:ty==='kind'?[['light','flinch'],['stagger','stagger back'],['down','fall down']]:ty==='a'?[['a','beat a (gr'+(ED.tier+1)+'a)'],['b','beat b (gr'+(ED.tier+1)+'b)'],['c','beat c (gr'+(ED.tier+1)+'c)'],...A]:ty==='af'?['',...A]:ty==='vs'?[['h','held, standing'],['l','lifted']]:ty==='v'?[['','(normal held pose)'],...V]:[['','none'],'impact','shake'];
    inp='<select data-f="'+k+'">'+edOpts(L,s[k])+'</select>'}
   return '<label>'+lab+' '+inp+'</label>'}).join('');
  edChips()}
@@ -771,17 +810,24 @@ function edBuild(){const fs=['erez','lahav','shahar','yair'].filter(k=>LOOKS[k])
  const d=document.createElement('div');d.id='ed';d.innerHTML='<style>#ed{background:#16161f;color:#eee;padding:12px;border-radius:12px;margin:12px 0;font:14px/1.4 system-ui,sans-serif}#ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#ed select,#ed input,#ed button{font:inherit;font-size:16px;min-height:36px}#ed button{background:#2c2c3c;color:#fff;border:1px solid #556;border-radius:8px;padding:4px 10px;cursor:pointer}#ed #ed-steps{display:flex;gap:3px}#ed #ed-steps button{min-width:28px;padding:4px 2px}#ed #ed-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px;margin:8px 0}#ed #ed-form label{display:flex;justify-content:space-between;gap:6px;align-items:center}#ed #ed-form input[type=number]{width:80px}#ed #ed-form select{max-width:130px}#ed textarea{width:100%;height:140px;font:12px monospace;background:#0c0c12;color:#cfe}#ed p{margin:6px 0;color:#aab}</style>'
   +'<div class="row"><b>Move editor</b> <label>Attacker <select id="ed-atk">'+edOpts(fs,ED.atk)+'</select></label><label>Victim <select id="ed-vic">'+edOpts(fs,ED.vic)+'</select></label><label>Move <select id="ed-k">'+edOpts(ks,ED.k)+'</select></label><label>Tier <select id="ed-tier">'+edOpts([[0,'1 healthy'],[1,'2 hurt'],[2,'3 hurt, forward'],[3,'4 weak']],ED.tier)+'</select></label></div>'
   +'<div class="row"><button id="ed-play">Pause</button><button id="ed-prev">&lt; Frame</button><button id="ed-next">Frame &gt;</button><label>Speed <select id="ed-spd">'+edOpts([[.25,'1/4'],[.5,'1/2'],[1,'Full']],ED.spd)+'</select></label><label><input type="checkbox" id="ed-onion" checked> Ghost of the previous step</label></div>'
+  +'<div class="row"><label>Reference picture <input type="file" id="ed-reffile" accept="image/*"></label><label>Fade <input type="range" id="ed-refop" min="0" max="100" value="50"></label><label>Size <input type="range" id="ed-refsc" min="20" max="300" value="100"></label><label><input type="checkbox" id="ed-reftop"> Over the fighters</label><button id="ed-refclear">Remove picture</button><label>Strike target distance <input type="number" id="ed-gap" value="36" step="1" style="width:70px"></label></div>'
   +'<input type="range" id="ed-scrub" min="0" value="0" step="1" style="width:100%" aria-label="Frame">'
   +'<div id="ed-steps"></div><div id="ed-form"></div>'
   +'<div class="row"><button id="ed-add">Add step</button><button id="ed-dup">Duplicate step</button><button id="ed-del">Delete step</button><button id="ed-left">Move step left</button><button id="ed-right">Move step right</button></div>'
   +'<div class="row"><button id="ed-copy">Copy all moves</button><button id="ed-reset">Reset this move</button><button id="ed-exit">Back to the game</button><span id="ed-msg"></span></div>'
   +'<textarea id="ed-out" readonly hidden aria-label="Moves"></textarea>'
-  +'<p>Click a numbered step to pause on it. Arrow keys nudge the victim in the selected step (Shift for 5 px), Space plays or pauses, comma and full stop step one frame. Changes stay in this browser; Copy all moves and send the text to put them in the game for everyone.</p>';
+  +'<p>Load a screenshot as the reference picture, fade and size it, and drag it on the game screen until its attacker stands where ours does. Click a numbered step to pause on it. Arrow keys nudge the victim in the selected step, or the hitbox of a strike (Shift for 5 px), Space plays or pauses, comma and full stop step one frame. Changes stay in this browser; Copy all moves and send the text to put them in the game for everyone.</p>';
  (document.querySelector('.cab')||document.body).after(d);ED.el=d;
  d.addEventListener('change',e=>{const t=e.target,id=t.id,f=t.dataset.f;
-  if(f){const ty=(ED_F.find(x=>x[0]===f)||[])[2];edSet(f,ty==='n'?(+t.value||0):ty==='c'?(t.checked?1:0):t.value);return}
+  if(f){const ty=([...ED_F,...ED_FS].find(x=>x[0]===f)||[])[2];edSet(f,ty==='n'?(+t.value||0):ty==='c'?(t.checked?1:0):t.value);return}
+  if(id==='ed-reffile'){const fl=t.files&&t.files[0];if(fl){const im=new Image();im.onload=()=>{ED.ref=im;ED.refX=ED.refY=0};im.src=URL.createObjectURL(fl)}return}
+  if(id==='ed-reftop'){ED.refTop=t.checked?1:0;return}if(id==='ed-gap'){ED.gap=+t.value||0;return}
   if(id==='ed-atk')ED.atk=t.value;else if(id==='ed-vic')ED.vic=t.value;else if(id==='ed-k'){ED.k=t.value;ED.t=0;ED.sel=0}else if(id==='ed-tier')ED.tier=+t.value;else if(id==='ed-spd')ED.spd=+t.value;else if(id==='ed-onion')ED.onion=t.checked;edForm()});
- d.addEventListener('input',e=>{if(e.target.id==='ed-scrub'){ED.play=0;ED.t=+e.target.value}});
+ d.addEventListener('input',e=>{const t=e.target;if(t.id==='ed-scrub'){ED.play=0;ED.t=+t.value}else if(t.id==='ed-refop')ED.refOp=t.value/100;else if(t.id==='ed-refsc')ED.refSc=t.value/100});
+ // drag the reference picture on the game screen to line it up
+ const scr=document.getElementById('scr');let drag=null;
+ if(scr){scr.addEventListener('pointerdown',e=>{if(G.scene==='editor'&&ED.ref){const r=scr.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,ox:ED.refX,oy:ED.refY,k:384/r.width}}});
+  addEventListener('pointermove',e=>{if(drag){ED.refX=drag.ox+(e.clientX-drag.x)*drag.k;ED.refY=drag.oy+(e.clientY-drag.y)*drag.k}});addEventListener('pointerup',()=>{drag=null})}
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const S=MOVES[ED.k].s,id=b.id;
   if(b.dataset.step!=null)return edGo(+b.dataset.step);
   if(id==='ed-play')ED.play=!ED.play;else if(id==='ed-prev'){ED.play=0;ED.t=Math.max(0,Math.floor(ED.t)-1)}else if(id==='ed-next'){ED.play=0;ED.t=Math.floor(ED.t)+1}
@@ -791,10 +837,12 @@ function edBuild(){const fs=['erez','lahav','shahar','yair'].filter(k=>LOOKS[k])
   else if(id==='ed-reset'){MOVES[ED.k]=JSON.parse(MOVES0)[ED.k];edSave();edGo(0)}
   else if(id==='ed-copy'){const o=edEl('out'),txt=edJSON();o.value=txt;o.hidden=false;const ok=()=>{edEl('msg').textContent='Copied. Paste it in the chat.'};
    try{navigator.clipboard.writeText(txt).then(ok,()=>{o.select();edEl('msg').textContent='Select the text below and copy it.'})}catch(err){o.select();edEl('msg').textContent='Select the text below and copy it.'}}
+  else if(id==='ed-refclear'){ED.ref=null;edEl('reffile').value=''}
   else if(id==='ed-exit'){location.hash='';edClose()}
   edSync()});
  addEventListener('keydown',e=>{if(G.scene!=='editor'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const s=MOVES[ED.k].s[ED.sel],m=e.shiftKey?5:1;let hit=1;
-  if(e.code==='ArrowLeft')s.dx=(+s.dx||0)-m;else if(e.code==='ArrowRight')s.dx=(+s.dx||0)+m;else if(e.code==='ArrowUp')s.dz=(+s.dz||0)+m;else if(e.code==='ArrowDown')s.dz=(+s.dz||0)-m;
+  const X=MOVES[ED.k].type==='strike'?'hx':'dx',Z=MOVES[ED.k].type==='strike'?'hy':'dz';// strikes: arrows move the hitbox
+  if(e.code==='ArrowLeft')s[X]=(+s[X]||0)-m;else if(e.code==='ArrowRight')s[X]=(+s[X]||0)+m;else if(e.code==='ArrowUp')s[Z]=(+s[Z]||0)+m;else if(e.code==='ArrowDown')s[Z]=(+s[Z]||0)-m;
   else if(e.code==='Space')ED.play=!ED.play;else if(e.code==='Comma'){ED.play=0;ED.t=Math.max(0,Math.floor(ED.t)-1)}else if(e.code==='Period'){ED.play=0;ED.t=Math.floor(ED.t)+1}else hit=0;
   if(hit){e.preventDefault();if(e.code.startsWith('Arrow')){ED.play=0;edSave();edForm()}edSync()}})}
 function edOpen(){if(!ED.el){edLoad();edBuild()}ED.el.hidden=false;G.pause=false;G.scene='editor';edForm();edSync();const c=document.getElementById('scr');if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})}

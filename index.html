@@ -262,12 +262,11 @@ function drawF(L,x,y,f,pose,fr,flash){
   else if(pose==='kick'){n='punch';oy=3;ox=2}
   else if(pose==='grab'||pose==='lift')n='grab';
   else if(pose==='thrown')n='thrown';
-  else if(pose==='dropkick'){n='thrown';ff=-f}
+  else if(pose==='dropkick'){if(has('dropkick'))n='dropkick';else{n='thrown';ff=-f}}
   else if(pose==='down')n='down';
   else if(pose==='taunt')n=has('taunt')?'taunt':'win';
   else if(pose==='win')n='win';
   else if(pose==='hit')ox=-5;
-  if(pose==='idle')oy=-((fr>>4)&1);
   const [fx,fw,fh,ax,ay]=L.fr[n];
   g.save();g.setTransform(ff*XF.sx,0,0,XF.sy,Math.round(x),Math.round(y));g.imageSmoothingEnabled=false;
   if(XF.r){const cy=-ay+fh/2+oy;g.translate(0,cy);g.rotate(XF.r);g.translate(0,-cy)}if(XF.a<1)g.globalAlpha=XF.a;
@@ -685,7 +684,7 @@ function upd(F,O){
  F.t++;if(F.flash>0)F.flash--;if(F.lag>F.hp)F.lag=Math.max(F.hp,F.lag-.4);if(F.comboT>0)F.comboT--;
  const c=F.c,pr=k=>c[k]&&!F.pc[k],fw=()=>(F.f>0?c.right:c.left);
  if(F.st==='fall'||F.st==='dropkick'){F.vz-=.32;F.z+=F.vz;F.x+=F.vx;F.y+=F.vy;
-  if(F.st==='dropkick'&&F.t>=3&&F.t<=20)att(F,O,DKHIT);
+  if(F.st==='dropkick'&&F.z>=14&&F.t<=28)att(F,O,DKHIT);// feet reach chest height first
   if(F.z<=0){F.z=0;F.vz=0;land(F)}clampF(F);return}
  if(FROZEN.has(F.st)){if(F.st==='mv'){moveUpd(F,O);clampF(F);clampF(O)}if(F.st==='hold')holdUpd(F,O);return}
  F.x+=F.vx;F.y+=F.vy;const r=clampF(F);
@@ -719,7 +718,7 @@ function upd(F,O){
    if(r){F.rb++;let vx=F.vx,vy=F.vy;if(r.x){vx=-vx*1.25;vx=Math.max(-4,Math.min(4,vx))}if(r.y)vy=-vy;
     // pressed into the ropes for a moment, then spring back faster
     F.svx=vx;F.svy=vy;F.vx=F.vy=0;F.ropeT=7;G.rope=16;snd('rope');break}
-   if(pr('s')){set(F,'dropkick',40);F.vz=2.6;F.z=1;snd('kick');return}
+   if(pr('s')){set(F,'dropkick',40);F.vz=4.4;F.z=1;snd('kick');return}
    if(pr('g')&&O.st==='taunt'&&ad<44&&ady<14){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
    if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.sk='jab';F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
    if(pr('r')||F.rb>3||F.t>240){set(F,'idle');F.vx=F.vy=0;return}
@@ -855,7 +854,6 @@ function apronPose(F){
  const L=legal(F.team);if(L.st==='held'||L.st==='pinned'||L.st==='down'||L.st==='hit'||L.st==='lifted')return(G.fr>>4)&1?(T('apronpoint')||'tag'):'apron';
  return'apron';
 }
-const SPEEDY=new Set(['run','whipped','dive']);
 function drawFighter(F){
  const p=fpose(F);if(F.st!=='lifted')shadow(F.x,F.y);else shadow(F.x,F.y,20);
  let y=F.y-F.z,x=F.x;if(F.st==='pin')y-=p==='cover'?10:8;
@@ -863,17 +861,11 @@ function drawFighter(F){
  else if(p==='tag'||p==='reach'){f=CORNER[F.team][0]>F.x?1:-1;x+=f*((G.fr>>4)&1?2:0)}
  if(F.st==='idle')y+=((G.fr+F.team*13)>>5)&1;// breathing
  if(F.flash>0)x+=(Math.sign(F.vx)||-F.f)*2;// recoil
- if(SPEEDY.has(F.st)){const d=Math.sign(F.vx)||F.f;for(let i=0;i<3;i++){const ly=y-20-i*22+((G.fr>>1)&1)*2,lx=x-d*(26+i*6);R(Math.min(lx,lx-d*18),ly,18,2,'#e8f0ff')}}
  const moving=F.st==='lifted'||F.st==='held'||(F.st==='mv'&&F.mt==='g');
- const r=moving?F.rot||0:0,spx=moving?F.spx||1:1,sa=G.fr-(F.sqT==null?-99:F.sqT),sq=sa>=0&&sa<8?(8-sa)*.014:0;
- if(moving&&(F.z>6||r)){(F.trail||(F.trail=[])).push([x,y,p,r,spx]);if(F.trail.length>9)F.trail.shift();
-  for(const[k,al]of[[0,.14],[4,.26]]){const q=F.trail[k];if(q&&F.trail.length>=9){XF={r:q[3],sx:q[4],sy:1,a:al};drawF(F.L,q[0]+SX,q[1]+SY,f,q[2],G.fr+(F.team*13),false)}}}
- else F.trail=null;
- XF={r,sx:spx*(1+sq),sy:1-sq,a:1};
+ const r=moving?F.rot||0:F.st==='dropkick'&&F.L.fr&&F.L.fr.dropkick?-Math.min(.6,F.t*.07):0,spx=moving&&F.spx<0?-1:1;
+ XF={r,sx:spx,sy:1,a:1};
  drawF(F.L,x+SX,y+SY,f,p,G.fr+(F.team*13),F.flash>0);XF={r:0,sx:1,sy:1,a:1};
- if(F.hp<F.max*.3&&F.st!=='down'&&F.st!=='pin'&&F.st!=='pinned'){const ph=(G.fr+F.team*24)%48;if(ph<18){R(x+SX+f*8,y+SY-94+ph,2,3,'#9fe8ff');R(x+SX+f*8,y+SY-95+ph,1,1,'#fff')}}// sweat
- if(F.dizzy){if(F.st!=='held')F.dizzy=0;else for(let i=0;i<3;i++){const a=G.fr*.15+i*2.09,sx=F.x+SX+Math.cos(a)*14,sy=y+SY-100+Math.sin(a)*4;
-  g.fillStyle=i===1?'#fff':'#ffe14a';g.fillRect(sx-1,sy-4,3,9);g.fillRect(sx-4,sy-1,9,3);g.fillStyle='#ffe14a';g.fillRect(sx,sy,1,1)}}
+ if(F.dizzy&&F.st!=='held')F.dizzy=0;
 }
 function slotHud(x,F,lc,isLegal,label){
  slot(x,F.L,label,lc,F.hp/F.max,isLegal);
@@ -982,8 +974,8 @@ function edStep(){const n=mvLen(ED.k);if(ED.play){ED.t+=ED.spd;if(ED.t>=n+30)ED.
  const i=mvAt(ED.k,Math.min(ED.t,n-.001)).i;if(i!==ED.sel){ED.sel=i;edForm()}if(ED.el)edSync()}
 function edPair(o,al,imp){const A=LOOKS[ED.atk],V=LOOKS[ED.vic],x=150,y=172,s=o.s,spx=s.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;
  const dv=()=>{if(imp){if(al===1)shadow(x+imp.x,y);XF={r:0,sx:1,sy:1,a:al};drawF(V,x+imp.x,y,imp.f,'down',G.fr,false);return}
-  if(al===1)shadow(x+o.dx,y,s.vs==='l'?20:28);XF={r:o.r,sx:spx,sy:1,a:al};drawF(V,x+o.dx,y-o.dz,-1,mvVPose(V,s),G.fr,false)};
- const da=()=>{if(al===1)shadow(x,y);XF={r:o.ar,sx:spx,sy:1,a:al};drawF(A,x,y-o.az,1,mvPose(A,s,ED.tier),G.fr,false)};
+  if(al===1)shadow(x+o.dx,y,s.vs==='l'?20:28);XF={r:o.r,sx:spx<0?-1:1,sy:1,a:al};drawF(V,x+o.dx,y-o.dz,-1,mvVPose(V,s),G.fr,false)};
+ const da=()=>{if(al===1)shadow(x,y);XF={r:o.ar,sx:spx<0?-1:1,sy:1,a:al};drawF(A,x,y-o.az,1,mvPose(A,s,ED.tier),G.fr,false)};
  const front=imp?0:o.bk?0:1;if(front){da();dv()}else{dv();da()}XF={r:0,sx:1,sy:1,a:1}}
 function edRef(){const im=ED.ref;if(!im)return;const sc=224/im.height*ED.refSc;g.globalAlpha=ED.refOp;g.imageSmoothingEnabled=true;
  g.drawImage(im,192-im.width*sc/2+ED.refX,112-im.height*sc/2+ED.refY,im.width*sc,im.height*sc);g.imageSmoothingEnabled=false;g.globalAlpha=1}

@@ -78,7 +78,7 @@ function startMatch(){
  G.T=[{f:[mk('erez',0),mk('lahav',0)],legal:0,human:true,map:G.mode===1?MERGE:MAP1},{f:[mk('shahar',1),mk('yair',1)],legal:0,human:G.mode===2,map:MAP2}];
  const[A,B]=[legal(0),legal(1)];A.x=120;A.y=170;A.f=1;B.x=260;B.y=140;B.f=-1;
  for(const i of[0,1]){const P=partner(i);set(P,'apron');P.x=APRON[i][0];P.y=APRON[i][1];P.f=i?-1:1}
- G.fx=[];G.pops=[];G.lk=G.pin=G.over=G.ban=null;G.intro=130;G.time=300*60;G.msg=TEAMN[0]+' VS';G.msgT=70;G.scene='fight';G.pause=false;
+ G.fx=[];G.pops=[];G.lk=G.pin=G.over=G.ban=G.sub=null;G.intro=130;G.time=300*60;G.msg=TEAMN[0]+' VS';G.msgT=70;G.scene='fight';G.pause=false;
  startEnt();
 }
 /* ---------- ring entrances ---------- */
@@ -184,7 +184,7 @@ const snd=k=>SND[k]&&SND[k]();
 
 /* ---------- helpers ---------- */
 const STANDING=F=>['idle','walk','run','jab','kick','taunt','twhiff','hit','stomp','whipped'].includes(F.st);
-const FROZEN=new Set(['lock','hold','held','mv','lifted','pin','pinned','apron','win','celebrate','dejected']);
+const FROZEN=new Set(['lock','hold','held','mv','lifted','sub','subbed','pin','pinned','apron','win','celebrate','dejected']);
 function clampF(F){let hx=0,hy=0;if(F.x<XL){F.x=XL;hx=1}if(F.x>XR){F.x=XR;hx=1}if(F.y<GY0){F.y=GY0;hy=1}if(F.y>GY1){F.y=GY1;hy=1}return hx||hy?{x:hx,y:hy}:null}
 const downDur=F=>Math.round(70+(1-F.hp/F.max)*50);
 function chkMeter(F){if(F.meter>=100&&!F.full){F.full=1;if(G.T[F.team].f[G.T[F.team].legal]===F){ban('DEADLINE!',50);snd('deadline')}}if(F.meter<100)F.full=0}
@@ -220,18 +220,18 @@ function tag(F){const T=G.T[F.team],P=T.f[1-T.legal];if(P.hp<5)return false;
  ban('TAG!',50);snd('tag');return true}
 /* ---------- top-rope moves (any fighter, any corner) ---------- */
 function nearPost(F){return POSTS.find(([x,y])=>Math.hypot(F.x-x,(F.y-y)*1.4)<34)}
-function climbStart(F,[cx,cy]){set(F,'climb',22);F.sx=F.x;F.sy=F.y;F.cx=PERCH_X[cx<(XL+XR)/2?0:1];F.cy=cy;F.ch=PERCH_Z;
+function climbStart(F,[cx,cy]){set(F,'climb',ACT.dive.climb);F.sx=F.x;F.sy=F.y;F.cx=PERCH_X[cx<(XL+XR)/2?0:1];F.cy=cy;F.ch=PERCH_Z;
  F.vx=F.vy=0;snd('swish')}
-function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',24);F.sx=F.x;F.sy=F.y;F.z=F.ch;
+function diveStart(F,O){F.dk=O.st==='down'||O.st==='pinned'?'elbow':'cross';set(F,'dive',ACT.dive.flight);F.sx=F.x;F.sy=F.y;F.z=F.ch;
  // aim at where the opponent is now; he can still roll or step away
  const tx=Math.max(XL,Math.min(XR,O.x-(F.dk==='cross'?F.f*10:0))),ty=Math.max(GY0,Math.min(GY1,O.y));F.tx=tx;F.ty=ty;
  ban(F.dk==='elbow'?'TOP-ROPE ELBOW!':'FLYING CROSSBODY!',50);snd('swish');G.hype=Math.max(G.hype,90)}
-function diveLand(F,O){const ad=Math.abs(O.x-F.x),ady=Math.abs(O.y-F.y);
- if(F.dk==='elbow'&&O.st==='down'&&ad<30&&ady<16){dmg(F,O,14);O.t=0;O.flash=4;set(F,'down',22);G.shake=7;G.hs=8;snd('slam');snd('big');burst(O.x,O.y-10,'#fff',18);dust(O.x,O.y);pop(word(),O.x,O.y-70);G.hype=Math.max(G.hype,140)}
- else if(F.dk==='cross'&&STANDING(O)&&ad<30&&ady<16){hit(F,O,13,'down');set(F,'down',20);dust(F.x,F.y)}
- else{dmg(O,F,6);set(F,'down',50);F.crashT=G.fr+50;F.flash=4;G.shake=5;snd('thud');dust(F.x,F.y);ban('CRASH!',40)}}
+function diveLand(F,O){const ad=Math.abs(O.x-F.x),ady=Math.abs(O.y-F.y),D=ACT.dive;
+ if(F.dk==='elbow'&&O.st==='down'&&ad<D.reach&&ady<D.depth){dmg(F,O,D.elbow[0]);O.t=0;O.flash=4;set(F,'down',D.elbow[1]);G.shake=7;G.hs=8;snd('slam');snd('big');burst(O.x,O.y-10,'#fff',18);dust(O.x,O.y);pop(word(),O.x,O.y-70);G.hype=Math.max(G.hype,140)}
+ else if(F.dk==='cross'&&STANDING(O)&&ad<D.reach&&ady<D.depth){hit(F,O,D.cross[0],'down');set(F,'down',D.cross[1]);dust(F.x,F.y)}
+ else{dmg(O,F,D.crash[0]);set(F,'down',D.crash[1]);F.crashT=G.fr+D.crash[1];F.flash=4;G.shake=5;snd('thud');dust(F.x,F.y);ban('CRASH!',40)}}
 function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f*15;O.x=mid+F.f*15;O.y=F.y;clampF(F);clampF(O);
- set(F,'lock');set(O,'lock');F.vx=F.vy=O.vx=O.vy=0;F.mash=O.mash=0;G.lk={a:F,b:O,t:0,ra:.08+Math.random()*.05,rb:.08+Math.random()*.05};snd('grab')}
+ set(F,'lock');set(O,'lock');F.vx=F.vy=O.vx=O.vy=0;F.mash=O.mash=0;{const R=ACT.lockup.cpuRate;G.lk={a:F,b:O,t:0,ra:R[0]+Math.random()*R[1],rb:R[0]+Math.random()*R[1]}}snd('grab')}
 // grapple moves per fighter, chosen by the opponent's health: healthy (any button), hurt (F / FWD+F), weak (any).
 // Each entry: [name, kind]. Kinds share one animation each; a fighter's sheet B frames gr1a..gr4b (tier, beat)
 // replace the stand-in poses, and the victim uses sheet V frames (flipped, heldflat, heldup, shoulders, slammed,
@@ -241,6 +241,19 @@ function lockUp(F,O){const mid=(F.x+O.x)/2;F.f=O.x>F.x?1:-1;O.f=-F.f;F.x=mid-F.f
 const GRAP={lahav:[['PITA ROLL','armdrag'],['TAHINI TWIST','scissors'],['FALAFEL SPIN','tornado'],['THE SESAME DESTROYER','destroyer'],['HUMMUS DIP','neckbreaker']],
  shahar:[['FLIP THE PATTY','toss'],['SIDE B SUPLEX','suplex'],['GRILL SLAM','powerslam'],['WELL DONE','bomb'],['CUTTING BOARD','backbreaker']],
  yair:[['ROADIE TOSS','toss'],['FEEDBACK SUPLEX','suplex'],['THE AMP STACK SLAM','slam'],['HEADLINER','bomb'],['FINAL CHORUS','piledriver']]};
+// ACT: the tunable rules of the starter moves (docs/animation-system.md, section 10). Frames at 60 fps, damage in HP.
+// cooldown = frames before the same fighter may start that move again; interrupt = what can cut it short.
+let ACT={
+ lockup:{struggle:60,powBonus:.1,cpuRate:[.08,.05],holdDur:45,interrupt:'none: the mash decides'},
+ taunt:{dur:44,meterAt:22,meter:10,cooldown:60,interrupt:'roll-up by the opponent while taunting'},
+ dive:{climb:22,perch:70,flight:24,arc:28,reach:30,depth:16,elbow:[14,22],cross:[13,20],crash:[6,50],interrupt:'target moves away: crash'},
+ runslam:{reach:40,depth:14,dmg:16,cooldown:0,interrupt:'none once lifted'},
+ sub:{apply:16,max:420,tick:30,dmg:2,hpFloor:1,need:16,needHp:24,cpuRate:.12,ropeDist:22,ropeAfter:20,cooldown:300,interrupt:'escape mash, rope break, time limit'}
+};
+const RUNGRAB={shahar:'HOT PLATE',yair:'STAGE CRASH'};// running power slam (needs RUN then grab near a standing opponent)
+const SUBN={erez:'SLOW JAM',lahav:'THE BIG SQUEEZE',shahar:'LOW AND SLOW',yair:'LULLABY'};// submission from the facelock: DOWN+grab
+function cdOk(F,k){return !(F.cd&&F.cd[k]>G.fr)}
+function cdSet(F,k){const c=ACT[k]&&ACT[k].cooldown;if(c)(F.cd||(F.cd={}))[k]=G.fr+c}
 // MOVES: each grapple kind is a list of steps, played by mvAt() in matches and in the move editor (index.html#editor),
 // so what is tuned in the editor is exactly what happens in a match. The editor's "Copy all moves" gives this object.
 // A step lasts d frames (60 a second). Attacker: a = sheet B beat ('a','b','c' -> frame gr<tier><beat>) or a pose name,
@@ -317,6 +330,12 @@ let MOVES={
   {"d":9,"a":"c","af":"getup","vs":"l","v":"headdrop","dx":8,"dz":2,"ev":"shake"},
   {"d":24,"a":"c","af":"getup","ev":"impact","dx":18,"r":0.3},
   {"d":24,"a":"idle"}]},
+ "runslam":{"dmg":16,"heavy":1,"s":[
+  {"d":14,"a":"a","af":"lift","vs":"l","v":"heldflat","dx":12,"dz":28,"adx":18,"tw":1},
+  {"d":14,"a":"b","af":"lift","vs":"l","v":"heldflat","dx":14,"dz":40,"adx":16,"tw":1},
+  {"d":12,"a":"b","af":"thrown","vs":"l","v":"slammed","dx":26,"dz":14,"az":8,"ar":0.5,"adx":8,"tw":1},
+  {"d":26,"a":"c","af":"down","ev":"impact","dx":30},
+  {"d":22,"a":"idle"}]},
  "neckbreaker":{"s":[
   {"d":18,"a":"a","af":"grab","vs":"h","dx":18,"tw":1},
   {"d":14,"a":"b","af":"grab","vs":"h","dx":12,"r":-0.35,"tw":1},
@@ -360,10 +379,13 @@ function grapTier(L,mt,n){const r=L.hp/L.max;return r>.66?0:r>.33?(mt==='heavy'?
 // the names a hold would do right now, for the hint line: [F, FWD+F]
 function grapNames(W,L){const G2=GRAP[W.k];if(G2)return[G2[grapTier(L,'light',G2.length)][0],G2[grapTier(L,'heavy',G2.length)][0]];
  if(W.D.set){const r=L.hp/L.max,m=r>.66?['dropk','hrana']:r>.33?['snap','belly']:['ddt','ddt'];return m.map(k=>W.D[k])}return[W.D.light,W.D.heavy]}
+function startTable(W,L,kind,i,nm){
+ set(W,'mv',mvLen(kind));W.mt='g';W.prevP=null;W.recT=null;W.trail=[];W.mi=-1;W.vdone=0;W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
+ ban(nm+'!',60);snd('grab')}
 function doMove(W,L,mt){
  if(GRAP[W.k]&&(mt==='light'||mt==='heavy')){const i=grapTier(L,mt,GRAP[W.k].length),[nm,kind]=GRAP[W.k][i];
-  set(W,'mv',mvLen(kind));W.mt='g';W.prevP=null;W.recT=null;W.trail=[];W.mi=-1;W.vdone=0;W.gk=kind;W.gi=i;W.gf=W.f;W.vx=W.vy=0;set(L,'held');L.z=0;L.vp=null;W.y=Math.min(W.y,GY1-.5);L.y=W.y+.5;
-  ban(nm+'!',60);snd('grab');return}
+  return startTable(W,L,kind,i,nm)}
+ if(mt==='sub')return subStart(W,L);
  if(W.D.set&&(mt==='light'||mt==='heavy')){const r=L.hp/L.max;mt=r>.66?(mt==='light'?'dropk':'hrana'):r>.33?(mt==='light'?'snap':'belly'):'ddt'}
  const nm=W.D[mt];
  if(mt==='whip'){const dir=L.x>W.x?1:-1;set(W,'idle');set(L,'whipped');L.vx=dir*3.4;L.vy=0;L.rb=0;L.f=dir;ban(nm,50);snd('swish');return}
@@ -382,9 +404,9 @@ function moveUpd(W,L){
  if(W.mt==='g'){const M=MOVES[W.gk],o=mvAt(W.gk,W.t),st=o.s,i=W.gi,g2=W.gf,big=i>=3;
   W.f=g2;W.z=o.az;W.rot=o.ar;W.spx=st.spin?Math.sign(o.c||1)*Math.max(.18,Math.abs(o.c)):1;W.pose=mvPose(W.L,st,i);
   for(let j=W.mi+1;j<=o.i;j++){const e=M.s[j];
-   if(e.ev==='impact'&&!W.vdone){W.vdone=1;impact([12,15,17,21,22][i],W.x+g2*(+e.dx||0),big);if(e.vf)L.f=g2;if(big&&M.heavy)G.hs=12}
+   if(e.ev==='impact'&&!W.vdone){W.vdone=1;impact(M.dmg!=null?+M.dmg:[12,15,17,21,22][i],W.x+g2*(+e.dx||0),big);if(e.vf)L.f=g2;if(big&&M.heavy)G.hs=12}
    else if(e.ev==='shake')G.shake=Math.max(G.shake,3)}
-  W.mi=o.i;
+  W.mi=o.i;if(st.adx){W.x+=g2*(+st.adx)/(st.d||1);clampF(W)}
   if(!W.vdone){L.st=st.vs==='l'?'lifted':'held';L.x=W.x+g2*o.dx;L.z=o.dz;L.vp=st.v||null;L.rot=o.r;L.spx=W.spx;L.bk=o.bk;L.y=W.y+(o.bk?-.5:.5)}
   {const pv=W.prevP;W.prevP=W.pose;if(W.pose==='idle'&&pv&&pv!=='idle'&&pv!=='getup'&&(/c$/.test(pv)||pv==='down'))W.recT=W.t;
    if(W.recT!=null&&W.t-W.recT<18&&W.L.fr&&W.L.fr.getup){W.pose='getup';W.prevP='getup'}}
@@ -430,7 +452,7 @@ function moveUpd(W,L){
 function holdUpd(F,O){
  const c=F.c,pr=k=>c[k]&&!F.pc[k],fw=F.f>0?c.right:c.left,bk=F.f>0?c.left:c.right;
  let mt=null;
- if(pr('t')&&F.meter>=100)mt='fin';else if(pr('s'))mt=fw?'heavy':bk?'whip':'light';else if(F.t>=F.dur)mt='light';
+ if(pr('t')&&F.meter>=100)mt='fin';else if(pr('s'))mt=c.down&&!fw&&!bk?'sub':fw?'heavy':bk?'whip':'light';else if(F.t>=F.dur)mt='light';
  if(mt)doMove(F,O,mt);
 }
 function pinStart(F,O){set(F,'pin');set(O,'pinned');clampF(O);F.x=O.x+O.f*4;F.y=O.y+1;F.f=O.f;F.vx=F.vy=0;O.vx=O.vy=0;const cl=clampF(F);if(cl&&cl.x){F.x=O.x-O.f*4;clampF(F)}
@@ -443,8 +465,27 @@ function lockStep(){const L=G.lk;L.t++;
  const lead=L.a.mash-L.b.mash,dir=L.b.x>=L.a.x?1:-1,push=Math.max(-1,Math.min(1,lead/3))*.45;
  if(push){L.a.x+=dir*push;L.b.x+=dir*push;if(clampF(L.a)||clampF(L.b)){L.a.x-=dir*push;L.b.x-=dir*push}}
  if(L.t%12===0&&Math.abs(lead)>=2)G.shake=Math.max(G.shake,1);
- if(L.t>=60){const sa=L.a.mash*(1+L.a.D.pow*.1),sb=L.b.mash*(1+L.b.D.pow*.1);const w=sa>=sb?L.a:L.b,l=w===L.a?L.b:L.a;G.lk=null;set(w,'hold',45);set(l,'held');snd('grab')}
+ if(L.t>=ACT.lockup.struggle){const sa=L.a.mash*(1+L.a.D.pow*ACT.lockup.powBonus),sb=L.b.mash*(1+L.b.D.pow*ACT.lockup.powBonus);const w=sa>=sb?L.a:L.b,l=w===L.a?L.b:L.a;G.lk=null;set(w,'hold',ACT.lockup.holdDur);set(l,'held');snd('grab')}
 }
+// submission hold (from the facelock, DOWN+grab): the defender mashes to escape, the ropes break it, and the
+// referee stops it after ACT.sub.max frames. It never ends the match: damage stops at ACT.sub.hpFloor.
+function subStart(W,L){if(!cdOk(W,'sub'))return doMove(W,L,'light');
+ set(W,'sub');set(L,'subbed');W.vx=W.vy=L.vx=L.vy=0;L.f=W.f;L.x=W.x+W.f*10;L.y=W.y+.5;L.z=0;clampF(L);L.mash=0;L.dizzy=0;
+ G.sub={a:W,b:L,t:0};cdSet(W,'sub');ban((SUBN[W.k]||'SLEEPER')+'!',60);snd('grab')}
+function subStep(){const S=ACT.sub,Q=G.sub,W=Q.a,L=Q.b;Q.t++;
+ if(W.st!=='sub'||L.st!=='subbed')return subEnd(null);// whoever leaves the hold frees the other
+ if(Q.t<=S.apply)return;
+ if(G.T[L.team].human){if(L.c.g&&!L.pc.g)L.mash++}else if(Math.random()<S.cpuRate)L.mash++;
+ if((Q.t-S.apply)%S.tick===0){const d=Math.min(S.dmg,Math.max(0,L.hp-S.hpFloor));if(d>0){dmg(W,L,d);L.flash=2;snd('hit')}}
+ const need=S.need+S.needHp*(1-L.hp/L.max),rope=L.x<XL+S.ropeDist||L.x>XR-S.ropeDist||L.y>GY1-S.ropeDist*.5;
+ if(L.mash>=need)return subEnd('ESCAPED!');
+ if(rope&&Q.t>S.ropeAfter)return subEnd('ROPE BREAK!');
+ if(Q.t>=S.max)return subEnd('BREAK IT UP!');
+ if(Q.t%90===0&&L.hp<L.max*.3)pop('THE REF CHECKS THE ARM...',G.ref.x,G.ref.y-110,'#fff')}
+function subEnd(why){const Q=G.sub;G.sub=null;if(!Q)return;const W=Q.a,L=Q.b,esc=why==='ESCAPED!';
+ if(W.st==='sub')esc?(set(W,'hit',16),W.hk='stagger'):set(W,'idle');
+ if(L.st==='subbed')esc?set(L,'idle'):set(L,'down',30);
+ if(why)ban(why,45)}
 // pin break-up: the pinned fighter's partner ducks in from the apron, runs over and knocks the pinner off,
 // then goes back to the apron. A human calls it with the TAG key while pinned; the CPU calls it by itself.
 const SAVE_ST=new Set(['savein','save','savehit','saveback']);
@@ -490,7 +531,7 @@ function celebStep(O){
  else{const[cx,cy]=CORNER[L.team];walk(L,cx+(cx<CEL_X?26:-26),cy+(cy<150?10:-10),.7);if(!L.mv)L.f=L.x<CEL_X?-1:1}
 }
 function celebReady(){const O=G.over;return O&&O.t>=60&&G.T[O.team].f.every(F=>F.st==='celebrate'&&!F.mv)}
-function win(team){G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
+function win(team){subEnd(null);G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
 
 /* ---------- per-fighter update ---------- */
 function upd(F,O){
@@ -506,7 +547,7 @@ function upd(F,O){
   case'stepin':{if(ropeStep(F)){set(F,'idle');F.f=F.team?-1:1}break}
   case'idle':case'walk':{
    if(ad>2)F.f=dx>0?1:-1;
-   if(pr('t')){const[cx,cy]=CORNER[F.team];if(Math.hypot(F.x-cx,(F.y-cy)*1.4)<40&&tag(F))return;const pc=nearPost(F);if(pc)return climbStart(F,pc);set(F,'taunt',44);F.vx=F.vy=0;pop(F.D.taunt,F.x,F.y-108,YL);snd(F.D.bass?'bass':'taunt');return}
+   if(pr('t')){const[cx,cy]=CORNER[F.team];if(Math.hypot(F.x-cx,(F.y-cy)*1.4)<40&&tag(F))return;const pc=nearPost(F);if(pc)return climbStart(F,pc);if(!cdOk(F,'taunt'))return;cdSet(F,'taunt');set(F,'taunt',ACT.taunt.dur);F.vx=F.vy=0;pop(F.D.taunt,F.x,F.y-108,YL);snd(F.D.bass?'bass':'taunt');return}
    if(pr('g')){if(ds&&ad<50&&ady<18)return pinStart(F,O);if((O.st==='twhiff'||O.st==='taunt')&&ad<44&&ady<14)return rollUp(F,O);if(STANDING(O)&&ad<38&&ady<12)return lockUp(F,O);set(F,'twhiff',16);F.vx=F.vy=0;snd('swish');return}
    if(pr('s')){F.vx=F.vy=0;
     if(ds&&ad<48&&ady<16){set(F,'stomp',mvLen('stomp'));F.sk='stomp';snd('swish');return}
@@ -516,16 +557,16 @@ function upd(F,O){
    const mx=(c.right?1:0)-(c.left?1:0),my=(c.down?1:0)-(c.up?1:0);
    if(mx||my){const n=Math.hypot(mx,my),s=.9+F.D.spd*.2;F.vx=mx/n*s;F.vy=my/n*s*.7;if(F.st!=='walk')set(F,'walk')}else{F.vx=F.vy=0;if(F.st!=='idle')set(F,'idle')}
    break}
-  case'climb':{const a=Math.min(1,F.t/22);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;
+  case'climb':{const a=Math.min(1,F.t/ACT.dive.climb);F.x=F.sx+(F.cx-F.sx)*a;F.y=F.sy+(F.cy-F.sy)*a;F.z=a*F.ch;
    // climbing: face the turnbuckle so the raised foot steps onto it; turn back toward the ring once on top
    F.f=F.cx<(XL+XR)/2?-1:1;
-   if(F.t>=22){set(F,'perch',70);F.z=F.ch;F.f=-F.f}break}
+   if(F.t>=ACT.dive.climb){set(F,'perch',ACT.dive.perch);F.z=F.ch;F.f=-F.f}break}
   case'perch':{F.z=F.ch;if(ad>2)F.f=dx>0?1:-1;
    // knocked off the turnbuckle by a strike
    if((O.st==='jab'||O.st==='kick')&&O.t>=3&&O.t<=12&&ad<38&&ady<14){dmg(O,F,6);F.flash=4;knock(F,F.x<O.x?-1:1,1);ban('KNOCKED OFF!',50);G.shake=4;snd('hit');return}
    if(pr('s')||F.t>=F.dur)diveStart(F,O);break}
-  case'dive':{const a=Math.min(1,F.t/24);F.x=F.sx+(F.tx-F.sx)*a;F.y=F.sy+(F.ty-F.sy)*a;F.z=F.ch*(1-a)+Math.sin(a*Math.PI)*28;
-   if(F.t>=24){F.z=0;diveLand(F,O)}break}
+  case'dive':{const D=ACT.dive,a=Math.min(1,F.t/D.flight);F.x=F.sx+(F.tx-F.sx)*a;F.y=F.sy+(F.ty-F.sy)*a;F.z=F.ch*(1-a)+Math.sin(a*Math.PI)*D.arc;
+   if(F.t>=D.flight){F.z=0;diveLand(F,O)}break}
   case'run':{
    if(F.ropeT>0){if(--F.ropeT===0){F.vx=F.svx;F.vy=F.svy;F.f=Math.sign(F.vx)||F.f}else{F.vx=F.vy=0;break}}
    if(r){F.rb++;let vx=F.vx,vy=F.vy;if(r.x){vx=-vx*1.25;vx=Math.max(-4,Math.min(4,vx))}if(r.y)vy=-vy;
@@ -533,6 +574,7 @@ function upd(F,O){
     F.svx=vx;F.svy=vy;F.vx=F.vy=0;F.ropeT=7;G.rope=16;snd('rope');break}
    if(pr('s')){set(F,'dropkick',48);F.vz=5.6;F.z=1;snd('kick');return}
    if(pr('g')&&O.st==='taunt'&&ad<44&&ady<14){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
+   if(pr('g')&&RUNGRAB[F.k]&&STANDING(O)&&ad<ACT.runslam.reach&&ady<ACT.runslam.depth&&cdOk(F,'runslam')){cdSet(F,'runslam');F.vx=F.vy=0;F.f=dx>0?1:-1;return startTable(F,O,'runslam',2,RUNGRAB[F.k])}
    if(pr('g')&&STANDING(O)&&ad<40&&ady<14){set(F,'jab',24);F.sk='jab';F.vx*=.3;F.vy=0;ban(F.D.run+'!',50);hit(F,O,12,'down');F.hitDone=true;return}
    if(pr('r')||F.rb>3||F.t>240){set(F,'idle');F.vx=F.vy=0;return}
    if(O.st==='taunt'&&ad<30&&ady<12&&Math.sign(dx)===Math.sign(F.vx)){F.vx=F.vy=0;set(F,'idle');return rollUp(F,O)}
@@ -547,7 +589,7 @@ function upd(F,O){
   case'kick':{const st=mvAt(F.sk||'kick',F.t).s;if(st.hit)att(F,O,st);if(F.t>=F.dur)set(F,'idle');break}
   case'stomp':{const st=mvAt(F.sk||'stomp',F.t).s,dx=(O.x-F.x)*F.f;if(st.hit&&!F.hitDone&&O.st==='down'&&dx>(+st.hx||0)&&dx<(+st.hx||0)+(+st.hw||0)&&ady<18){F.hitDone=true;dmg(F,O,+st.dmg||0);O.t=Math.max(0,O.t-12);O.flash=3;G.shake=2;snd('hit');burst(O.x,O.y-8,'#fff',6)}if(F.t>=F.dur)set(F,'idle');break}
   case'shock':{if(F.t===22)pop(['THAT WAS THREE!','COME ON, REF!','HOW?!'][(G.fr>>3)%3],F.x,F.y-96,YL);if(F.t>=F.dur)set(F,'idle');break}
-  case'taunt':{if(F.t===22){F.meter=Math.min(100,F.meter+10);chkMeter(F);G.hype=Math.max(G.hype,40)}if(F.D.bass&&F.t%8===0)note(F.x,F.y-96);if(F.t>=F.dur)set(F,'idle');break}
+  case'taunt':{if(F.t===ACT.taunt.meterAt){F.meter=Math.min(100,F.meter+ACT.taunt.meter);chkMeter(F);G.hype=Math.max(G.hype,40)}if(F.D.bass&&F.t%8===0)note(F.x,F.y-96);if(F.t>=F.dur)set(F,'idle');break}
   case'twhiff':case'hit':{F.vx*=.82;F.vy*=.82;if(F.t>=F.dur){set(F,'idle');F.vx=F.vy=0}break}
   case'down':{F.vx*=.8;F.vy*=.8;if(F.t>=F.dur&&!(G.over&&G.over.team!==F.team))set(F,'idle');break}
  }
@@ -558,7 +600,7 @@ function ai(F,O,T){
  const c={left:F.ai.l,right:F.ai.r,up:F.ai.u,down:F.ai.d};
  const dx=O.x-F.x,ad=Math.abs(dx),ady=Math.abs(O.y-F.y);
  const fwk=F.f>0?'right':'left',bkk=F.f>0?'left':'right';
- if(F.st==='hold'){if(F.ai.h===undefined)F.ai.h=10+(Math.random()*20|0);if(--F.ai.h<=0){F.ai.h=undefined;if(F.meter>=100&&Math.random()<.85)c.t=true;else{const r=Math.random();c.s=true;c.left=c.right=false;if(r<.4)c[fwk]=true;else if(r<.6)c[bkk]=true}}return c}
+ if(F.st==='hold'){if(F.ai.h===undefined)F.ai.h=10+(Math.random()*20|0);if(--F.ai.h<=0){F.ai.h=undefined;if(F.meter>=100&&Math.random()<.85)c.t=true;else{const r=Math.random();c.s=true;c.left=c.right=c.up=c.down=false;if(r<.4)c[fwk]=true;else if(r<.6)c[bkk]=true;else if(r>.88)c.down=true}}return c}
  if(F.st==='climb'||F.st==='dive')return{};
  if(F.st==='perch'){if(F.t>20&&(O.st==='down'||ad<140))c.s=true;return c}
  if(F.st==='run'&&O.st==='taunt'&&ad<44&&ady<14){c.g=true;return c}
@@ -597,6 +639,7 @@ function stepFight(){
  const A=legal(0),B=legal(1),live=G.intro<=0&&!G.over;
  for(const i of[0,1]){const T=G.T[i],F=legal(i);F.pc=F.c;F.c=!live?{}:T.human?readCtrl(T.map):ai(F,i?A:B,T)}
  if(G.lk)G.lk&&lockStep();
+ if(G.sub)subStep();
  upd(A,B);upd(B,A);
  if(G.pin)pinStep();
  const A2=legal(0),B2=legal(1);
@@ -649,6 +692,8 @@ function fpose(F){
  switch(F.st){case'walk':return'walk';case'run':return F.ropeT>0&&F.L.fr&&F.L.fr.ropehit?'ropehit':'run';case'whipped':return'run';case'jab':case'kick':case'stomp':return stPose(F.L,mvAt(F.sk||F.st,F.t).s);case'dropkick':return F.t<8&&F.L.fr&&F.L.fr.dkjump?'dkjump':'dropkick';case'taunt':return'taunt';
   case'lock':{const L=G.lk,o=L&&(L.a===F?L.b:L.a),lead=o?F.mash-o.mash:0,fr=F.L.fr||{};return lead>=2&&fr.lockwin?'lockwin':lead<=-2&&fr.locklose?'locklose':fr.lockup?'lockup':'grab'}
   case'held':{const r=F.L.fr||{};if(F.vp&&r[F.vp])return F.vp;if(F.dizzy)return r.dazed?'dazed':'hit';if(F.flash)return r.hit1?'hit1':'hit';return r.facelocked?'facelocked':'grab'}
+  case'sub':return F.L.fr&&F.L.fr.sleeper?'sleeper':'grab';
+  case'subbed':{const r=F.L.fr||{};return r.sleepered?'sleepered':r.facelocked?'facelocked':'hit'}
   case'twhiff':return F.dizzy?'hit':'grab';case'hold':return F.dizzy?'hit':F.L.fr&&F.L.fr.facelock?'facelock':'grab';case'hit':return F.L.fr&&F.L.fr.hit1?(F.hk==='stagger'&&F.L.fr.hit2?'hit2':'hit1'):'hit';case'mv':return F.pose||'lift';
   case'fall':return F.L.fr&&F.L.fr.fallback?'fallback':'thrown';case'lifted':{const r=F.L.fr||{};return F.vp&&r[F.vp]?F.vp:r.heldflat?'heldflat':'thrown'}case'down':return F.dur&&F.t>=F.dur-10&&F.L.fr&&F.L.fr.getup&&!G.over?'getup':F.escT>G.fr&&F.L.fr&&F.L.fr.rollescape?'rollescape':F.koT>G.fr&&F.L.fr&&F.L.fr.kickout?'kickout':F.exT>G.fr&&F.L.fr&&F.L.fr.exhausted?'exhausted':F.crashT>G.fr&&F.L.fr&&F.L.fr.crash?'crash':'down';case'pinned':{const r=F.L.fr||{};return G.pin&&G.pin.roll&&r.rolledup?'rolledup':r.pinned?'pinned':'down'}case'pin':{const r=F.L.fr||{},P=G.pin;return P&&P.roll&&r.rollup?'rollup':P&&P.hook&&r.coverhook?'coverhook':r.cover?'cover':'down'}case'shock':{const r=F.L.fr||{};return F.t>=22&&r.argue?'argue':r.shocked?'shocked':'idle'}case'win':return'win';case'apron':return apronPose(F);case'celebrate':return F.mv?'walk':F.L.fr&&F.L.fr.handraised?'handraised':'win';case'dejected':return F.mv?'walk':F.L.fr&&F.L.fr.dejected?'dejected':'idle';case'stepin':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'stepout':return F.L.fr&&F.L.fr.stepin?'stepin':'grab';case'savein':{const r=F.L.fr||{};return r.stepover?'stepover':r.stepin?'stepin':'grab'}case'save':case'saveback':return'run';case'savehit':return F.L.fr&&F.L.fr.stomp?'stomp':'kick';case'climb':return'climb';case'perch':return'perch';case'dive':return F.dk==='elbow'?'elbowdrop':'crossbody';default:return reachTag(F)?(F.L.fr&&F.L.fr.reach?'reach':'tag'):'idle'}
 }
@@ -717,7 +762,8 @@ function drawFight(){
  for(const[F,O,T]of[[A,B,G.T[0]],[B,A,G.T[1]]]){if(!T.human||G.over)continue;const K=F.team===0||G.mode===1?{s:'F',g:'G',r:'H',t:'R'}:{s:'K',g:'L',r:';',t:'O'};
   const[cx,cy]=CORNER[F.team],nearC=Math.hypot(F.x-cx,(F.y-cy)*1.4)<40,P=T.f[1-T.legal],free=F.st==='idle'||F.st==='walk'||F.st==='run';let h='';
   if(G.lk&&(G.lk.a===F||G.lk.b===F))h='MASH '+K.g+' TO WIN THE TIE-UP!';
-  else if(F.st==='hold'){const[n1,n2]=grapNames(F,O);h=K.s+' '+n1+(n2!==n1?' · FWD+'+K.s+' '+n2:'')+' · BACK+'+K.s+' ROPES'+(F.meter>=100?' · '+K.t+' FINISH':'')}
+  else if(F.st==='subbed')h='MASH '+K.g+' TO ESCAPE!';else if(F.st==='sub')h='HOLD ON...';
+  else if(F.st==='hold'){const[n1,n2]=grapNames(F,O);h=K.s+' '+n1+(n2!==n1?' · FWD+'+K.s+' '+n2:'')+' · BACK+'+K.s+' ROPES · DOWN+'+K.s+' '+(SUBN[F.k]||'SLEEPER')+(F.meter>=100?' · '+K.t+' FINISH':'')}
   else if(F.st==='pinned')h='MASH '+K.s+' '+K.g+' '+K.r+' TO KICK OUT'+(partner(F.team).st==='apron'&&(T.saveT||0)<=G.fr?' · '+K.t+' PARTNER':'!');
   else if(O.st==='down'&&Math.abs(O.x-F.x)<50&&Math.abs(O.y-F.y)<18)h=K.g+' PIN · '+K.s+' STOMP';
   else if(O.st==='whipped'&&O.rb)h=K.s+' NOW! HIT THEM OFF THE ROPES';

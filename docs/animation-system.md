@@ -1,6 +1,6 @@
 # Animation system: architecture
 
-Status: **design, not implemented yet**. This document comes first; code follows it in small steps (see "Implementation plan").
+Status: **design, with the starter five built** (section 10). Code follows this document in small steps (see "Implementation plan").
 
 Scope: every move in the tag-team ring mode, built so the Versus (one-on-one fighting) mode can use the same system.
 
@@ -8,7 +8,7 @@ Scope: every move in the tag-team ring mode, built so the Versus (one-on-one fig
 
 **Inputs**
 - Our current engine: `tools/engine.src.js`, synced into `index.html`. It already has move tables (`MOVES`), a player (`mvAt`) and a move editor (`index.html#editor`).
-- The move catalog in `references/wrestling/` with its CSV index. **Not in the repository yet.** Section 5 defines the CSV columns, so the catalog can be checked against this design and turned into move data when it arrives.
+- The move catalog: `Wrestling-Move-Catalog.md` plus 22 short clips with `clip-index.csv` (512x288, 15 fps). Kept outside the repository as reference material. Section 10 reviews it.
 - Gameplay references gathered so far: the 16-bit arcade wrestling clip, the screenshots Erez sent, and two real dropkick photos.
 
 **How references are used**
@@ -321,7 +321,66 @@ Each step is small, testable and leaves the game working.
 - Move-editor screenshots for any move whose keys changed.
 
 ## 9. Open questions
-1. The catalog (`references/wrestling/` and its CSV) isn't in the repository yet. Once it is, check its columns against section 5 and its moves against the archetypes in section 4.
+1. The catalog's CSV has only file, timestamps and notes. The extra columns in section 5 (archetype, phase lengths, poses, damage) are filled in by us, starting with section 10.
 2. Reversals: should every grapple be escapable in prep, or only when the defender has more health than the attacker?
 3. Holds: should the referee's arm check (3 drops) end the match, or only stun?
 4. Erez still uses his older move code. Moving him onto move tables (step 4) changes how his moves feel, so he needs a playtest.
+
+## 10. Catalog review and the starter five
+
+### 10.1 What the catalog contains
+22 clips cut from one gameplay trailer (`clip-index.csv`: file, source start and end, notes). Several are mixed or partial (01, 02, 19). The clips map onto the archetypes like this:
+
+| Clip | Move (catalog label) | Archetype | Our move using it |
+|---|---|---|---|
+| 03, 05 | backbreaker | A4 lift and slam | CUTTING BOARD (Shahar) |
+| 04 | collar-and-elbow tie-up, then neckbreaker | lock-up; A6 head drop | tie-up; HUMMUS DIP (Lahav) |
+| 06 | flying elbow drop from the corner | A10 dive | top-rope elbow (everyone) |
+| 07, 21 | neckbreaker, then a post-move taunt | A6; taunt | HUMMUS DIP; taunts |
+| 08 | double-team drop | A12 double team | planned |
+| 09 | running power slam | A4, running entry | HOT PLATE (Shahar), STAGE CRASH (Yair) |
+| 10, 11 | seated splash, body splash | A10 / A8 splash | TAHINI SPLASH (Lahav); planned for others |
+| 12, 20 | flying crossbody | A10 dive | top-rope crossbody (everyone) |
+| 13, 17 | diving headbutt, flying headbutt | A10 dive | planned |
+| 14 | diving crossbody from the top ("Bombs Away") | A10 dive | covered by the crossbody |
+| 15 | standing sleeper | A9 hold | sleepers (Erez, Shahar, Yair), waistlock (Lahav) |
+| 16 | leg lock | A9 hold | figure-four / crab (sheet E) |
+| 18 | piledriver | A7 heavy | FINAL CHORUS (Yair) |
+| 22 | corner taunt and dive | taunt; A10 | taunt; dives |
+
+### 10.2 Timings measured (clip frames at 15 fps, times 4 for our 60 fps)
+These are the reference's rhythm, used as a starting point; our own timings are designed independently and tuned in the move editor.
+
+| Move | Reference | Our design |
+|---|---|---|
+| Tie-up | about 0.5 s to set, a long struggle, about 1 s to turn it into a hold | lock 60 frames, struggle decided by the mash, then the hold |
+| Running power slam | carry about 0.6 s, fall about 0.3 s, both down about 0.7 s | carry 28, fall 12, impact 26, recovery 22 frames |
+| Crossbody from the top | flight about 0.9 s, both down about 0.9 s | climb 22, perch up to 70, flight 24, down 20 frames |
+| Sleeper | a held loop with the referee checking the arm | apply 16, loop up to 420 frames, damage every 30 |
+| Taunt | about 2.5 s | 44 frames (it is a risk: the opponent can roll you up) |
+
+### 10.3 The starter five (built)
+All of their numbers live in one configurable object, `ACT` in `tools/engine.src.js`, next to the keyframe tables (`MOVES`). It holds damage, cooldowns, interruption rules and hit ranges, so they can be tuned without touching the logic.
+
+| Move | Entry | Phases | Hit detection | Damage | Cooldown | Interrupted by |
+|---|---|---|---|---|---|---|
+| **Lock-up** | grab near a standing opponent | prep: step together; exec: struggle (both mash, the pair sways toward the loser); impact: winner takes the facelock; recovery: none | range 38 px, depth 12 px | none | none | nothing: the mash decides |
+| **Power slam** (running) | RUN, then grab near a standing opponent (Shahar, Yair) | prep: catch and carry (attacker keeps running, `adx`); exec: lift high; impact: fall forward, opponent lands 30 px ahead; recovery: get up | reach 40 px, depth 14 px | 16, heavy hit stop | none | nothing once lifted |
+| **Aerial** (top-rope crossbody / elbow) | TAUNT next to a turnbuckle, then attack | prep: climb 22, perch up to 70; exec: flight 24 along an arc; impact: lands on a standing (crossbody) or downed (elbow) opponent; recovery: down | reach 30 px, depth 16 px at landing | 13 / 14; a miss costs the diver 6 | none | a strike knocks him off the perch; a target that moves away makes him crash |
+| **Submission** (sleeper) | DOWN+grab from the facelock | prep: apply 16; exec: hold loop, damage tick every 30 frames; impact: none; recovery: release | contact from the hold | 2 per tick, never below 1 HP | 5 s | defender's escape mash (harder when hurt), rope break near the ropes, referee break at 7 s |
+| **Taunt** | TAUNT away from corners | prep: none; exec: pose 44 frames; impact: +10 meter at frame 22; recovery: none | none | none | 1 s | a roll-up by the opponent |
+
+New engine pieces that came with them:
+- `startTable()`: starts any keyframe move, used by holds and by the running power slam
+- `adx`: an attacker's own travel during a key
+- per-move damage in the table (`dmg`)
+- per-fighter cooldowns (`cdOk`/`cdSet`)
+- the submission states `sub`/`subbed`, which follow the owner rule
+- soak test limits and an owner check for the hold
+
+Art each needs (prompts in `docs/art-prompts/`):
+- lock-up: `lockup`, `lockwin`, `locklose` (sheet B)
+- power slam: `gr` frames of sheet B, and `heldflat`, `slammed` (sheet V)
+- aerial: `climb`, `perch`, `leap`, `crossbody`, `crash` (sheet C)
+- submission: `sleeper` (attacker, sheet G) and `sleepered` (defender, sheet V)
+- taunt: `taunt` (sheet A)

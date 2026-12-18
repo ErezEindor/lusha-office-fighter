@@ -248,7 +248,7 @@ let ACT={
  taunt:{dur:44,meterAt:22,meter:10,cooldown:60,interrupt:'roll-up by the opponent while taunting'},
  dive:{climb:22,perch:70,flight:24,arc:28,reach:30,depth:16,elbow:[14,22],cross:[13,20],crash:[6,50],interrupt:'target moves away: crash'},
  runslam:{reach:40,depth:14,dmg:16,cooldown:0,interrupt:'none once lifted'},
- sub:{apply:16,max:420,tick:30,dmg:2,hpFloor:1,need:16,needHp:24,cpuRate:.12,ropeDist:22,ropeAfter:20,cooldown:300,interrupt:'escape mash, rope break, time limit'}
+ sub:{apply:16,max:420,tick:30,dmg:3,tapAt:0,need:16,needHp:24,cpuRate:.12,ropeDist:22,ropeAfter:20,cooldown:300,interrupt:'escape mash, rope break, time limit; tap-out at tapAt HP wins'}
 };
 const RUNGRAB={shahar:'HOT PLATE',yair:'STAGE CRASH'};// running power slam (needs RUN then grab near a standing opponent)
 const SUBN={erez:'SLOW JAM',lahav:'THE BIG SQUEEZE',shahar:'LOW AND SLOW',yair:'LULLABY'};// submission from the facelock: DOWN+grab
@@ -468,7 +468,7 @@ function lockStep(){const L=G.lk;L.t++;
  if(L.t>=ACT.lockup.struggle){const sa=L.a.mash*(1+L.a.D.pow*ACT.lockup.powBonus),sb=L.b.mash*(1+L.b.D.pow*ACT.lockup.powBonus);const w=sa>=sb?L.a:L.b,l=w===L.a?L.b:L.a;G.lk=null;set(w,'hold',ACT.lockup.holdDur);set(l,'held');snd('grab')}
 }
 // submission hold (from the facelock, DOWN+grab): the defender mashes to escape, the ropes break it, and the
-// referee stops it after ACT.sub.max frames. It never ends the match: damage stops at ACT.sub.hpFloor.
+// referee stops it after ACT.sub.max frames. If the defender's health reaches ACT.sub.tapAt, he taps out and loses.
 function subStart(W,L){if(!cdOk(W,'sub'))return doMove(W,L,'light');
  set(W,'sub');set(L,'subbed');W.vx=W.vy=L.vx=L.vy=0;L.f=W.f;L.x=W.x+W.f*10;L.y=W.y+.5;L.z=0;clampF(L);L.mash=0;L.dizzy=0;
  G.sub={a:W,b:L,t:0};cdSet(W,'sub');ban((SUBN[W.k]||'SLEEPER')+'!',60);snd('grab')}
@@ -476,7 +476,7 @@ function subStep(){const S=ACT.sub,Q=G.sub,W=Q.a,L=Q.b;Q.t++;
  if(W.st!=='sub'||L.st!=='subbed')return subEnd(null);// whoever leaves the hold frees the other
  if(Q.t<=S.apply)return;
  if(G.T[L.team].human){if(L.c.g&&!L.pc.g)L.mash++}else if(Math.random()<S.cpuRate)L.mash++;
- if((Q.t-S.apply)%S.tick===0){const d=Math.min(S.dmg,Math.max(0,L.hp-S.hpFloor));if(d>0){dmg(W,L,d);L.flash=2;snd('hit')}}
+ if((Q.t-S.apply)%S.tick===0){dmg(W,L,S.dmg);L.flash=2;snd('hit');if(L.hp<=S.tapAt){subEnd(null);win(W.team,'TAP OUT!');return}}
  const need=S.need+S.needHp*(1-L.hp/L.max),rope=L.x<XL+S.ropeDist||L.x>XR-S.ropeDist||L.y>GY1-S.ropeDist*.5;
  if(L.mash>=need)return subEnd('ESCAPED!');
  if(rope&&Q.t>S.ropeAfter)return subEnd('ROPE BREAK!');
@@ -531,7 +531,7 @@ function celebStep(O){
  else{const[cx,cy]=CORNER[L.team];walk(L,cx+(cx<CEL_X?26:-26),cy+(cy<150?10:-10),.7);if(!L.mv)L.f=L.x<CEL_X?-1:1}
 }
 function celebReady(){const O=G.over;return O&&O.t>=60&&G.T[O.team].f.every(F=>F.st==='celebrate'&&!F.mv)}
-function win(team){subEnd(null);G.over={team,t:0};G.pin=G.lk=null;ban('3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
+function win(team,how){subEnd(null);G.over={team,t:0};G.pin=G.lk=null;ban(how||'3! PINFALL!',140,true);G.hype=260;snd('bell');snd('cheer')}
 
 /* ---------- per-fighter update ---------- */
 function upd(F,O){

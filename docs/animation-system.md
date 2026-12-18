@@ -323,7 +323,7 @@ Each step is small, testable and leaves the game working.
 ## 9. Open questions
 1. The catalog's CSV has only file, timestamps and notes. The extra columns in section 5 (archetype, phase lengths, poses, damage) are filled in by us, starting with section 10.
 2. Reversals: should every grapple be escapable in prep, or only when the defender has more health than the attacker?
-3. Holds: should the referee's arm check (3 drops) end the match, or only stun?
+3. Holds: decided, a submission wins the match when the defender taps out at 0 HP.
 4. Erez still uses his older move code. Moving him onto move tables (step 4) changes how his moves feel, so he needs a playtest.
 
 ## 10. Catalog review and the starter five
@@ -356,7 +356,7 @@ These are the reference's rhythm, used as a starting point; our own timings are 
 | Tie-up | about 0.5 s to set, a long struggle, about 1 s to turn it into a hold | lock 60 frames, struggle decided by the mash, then the hold |
 | Running power slam | carry about 0.6 s, fall about 0.3 s, both down about 0.7 s | carry 28, fall 12, impact 26, recovery 22 frames |
 | Crossbody from the top | flight about 0.9 s, both down about 0.9 s | climb 22, perch up to 70, flight 24, down 20 frames |
-| Sleeper | a held loop with the referee checking the arm | apply 16, loop up to 420 frames, damage every 30 |
+| Sleeper | a held loop with the referee checking the arm | apply 16, loop up to 420 frames, damage every 30, tap-out win at 0 HP |
 | Taunt | about 2.5 s | 44 frames (it is a risk: the opponent can roll you up) |
 
 ### 10.3 The starter five (built)
@@ -367,7 +367,7 @@ All of their numbers live in one configurable object, `ACT` in `tools/engine.src
 | **Lock-up** | grab near a standing opponent | prep: step together; exec: struggle (both mash, the pair sways toward the loser); impact: winner takes the facelock; recovery: none | range 38 px, depth 12 px | none | none | nothing: the mash decides |
 | **Power slam** (running) | RUN, then grab near a standing opponent (Shahar, Yair) | prep: catch and carry (attacker keeps running, `adx`); exec: lift high; impact: fall forward, opponent lands 30 px ahead; recovery: get up | reach 40 px, depth 14 px | 16, heavy hit stop | none | nothing once lifted |
 | **Aerial** (top-rope crossbody / elbow) | TAUNT next to a turnbuckle, then attack | prep: climb 22, perch up to 70; exec: flight 24 along an arc; impact: lands on a standing (crossbody) or downed (elbow) opponent; recovery: down | reach 30 px, depth 16 px at landing | 13 / 14; a miss costs the diver 6 | none | a strike knocks him off the perch; a target that moves away makes him crash |
-| **Submission** (sleeper) | DOWN+grab from the facelock | prep: apply 16; exec: hold loop, damage tick every 30 frames; impact: none; recovery: release | contact from the hold | 2 per tick, never below 1 HP | 5 s | defender's escape mash (harder when hurt), rope break near the ropes, referee break at 7 s |
+| **Submission** (sleeper) | DOWN+grab from the facelock | prep: apply 16; exec: hold loop, damage tick every 30 frames; impact: none; recovery: release | contact from the hold | 3 per tick; at 0 HP the defender taps out and his team loses | 5 s | defender's escape mash (harder when hurt), rope break near the ropes, referee break at 7 s |
 | **Taunt** | TAUNT away from corners | prep: none; exec: pose 44 frames; impact: +10 meter at frame 22; recovery: none | none | none | 1 s | a roll-up by the opponent |
 
 New engine pieces that came with them:

@@ -2,23 +2,23 @@
 Attach Shahar's reference sprite, paste the prompt and the negative prompt. Do the shared sheets first (especially V).
 
 ## His moves
-| Sheet | Slot | Move | Victim (V) |
-|---|---|---|---|
-| B | healthy | FLIP THE PATTY (hip toss) | flipped |
-| B | hurt STRIKE | SIDE B SUPLEX (vertical suplex) | held upside down, slammed |
-| B | hurt GRAB | GRILL SLAM (side slam) | held flat, slammed |
-| B | weak | WELL DONE (powerbomb) | on shoulders, slammed |
-| E | head STRIKE | SIZZLE ELBOW | down |
-| E | head GRAB | THE MARINADE (seated chinlock) | chinlocked |
-| E | legs STRIKE | NEEDLE DROP (knee drop) | down |
-| E | legs GRAB | SPIN THE RECORD (giant swing) | held flat |
-| F | standing STRIKE | SIDE B SPIN (spinning elbow) | knocked flat back |
-| F | standing GRAB | FLIP SIDE (running bulldog) | head drop |
-| F | down STRIKE | DROP THE NEEDLE (running elbow) | down |
-| F | down GRAB | ON THE GRILL (running leg drop) | down |
-| G | behind STRIKE | PAN FLIP (atomic drop) | atomic hop |
-| G | behind GRAB | REWIND (back suplex) | held upside down, slammed |
-| G | hold | LOW AND SLOW (sleeper) | sleepered |
+| Sheet | Slot | Move | Victim (V) | Reference pictures |
+|---|---|---|---|---|
+| B | healthy | FLIP THE PATTY (hip toss) | flipped | real photo of the move |
+| B | hurt STRIKE | SIDE B SUPLEX (vertical suplex) | held upside down, slammed | facelock-piledriver-setup-1, suplex-air, backbreaker-4-mat-contact |
+| B | hurt GRAB | GRILL SLAM (side slam) | held flat, slammed | backbreaker-1-grab, backbreaker-2-lift, backbreaker-4-mat-contact, running-powerslam-2 |
+| B | weak | WELL DONE (powerbomb) | on shoulders, slammed | tombstone-1-setup, tombstone-2-lift, backbreaker-4-mat-contact |
+| E | head STRIKE | SIZZLE ELBOW | down | elbow-drop-pointing, flying-elbow-impact |
+| E | head GRAB | THE MARINADE (seated chinlock) | chinlocked | ref-chinlock-on-mat |
+| E | legs STRIKE | NEEDLE DROP (knee drop) | down | flying-elbow-impact |
+| E | legs GRAB | SPIN THE RECORD (giant swing) | held flat | leg-lock (grip on the legs) |
+| F | standing STRIKE | SIDE B SPIN (spinning elbow) | knocked flat back | elbow-drop-pointing, flying-elbow-impact |
+| F | standing GRAB | FLIP SIDE (running bulldog) | head drop | neckbreaker-1, neckbreaker-3, neckbreaker-4 |
+| F | down STRIKE | DROP THE NEEDLE (running elbow) | down | elbow-drop-pointing, flying-elbow-impact |
+| F | down GRAB | ON THE GRILL (running leg drop) | down | elbow-drop-pointing, flying-elbow-impact |
+| G | behind STRIKE | PAN FLIP (atomic drop) | atomic hop | corner-attack-1 |
+| G | behind GRAB | REWIND (back suplex) | held upside down, slammed | facelock-piledriver-setup-1, suplex-air, backbreaker-4-mat-contact |
+| G | hold | LOW AND SLOW (sleeper) | sleepered | sleeper |
 
 ## Sheet B: grapple and slams
 Poses 1-4 are the lock-up set (the same for everyone), then two beats (start, finish) for each move by the opponent's health.
@@ -26,7 +26,7 @@ Save as: `shahar_B.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1800x1000. Exactly 12 separate poses in 2 rows of 6, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -56,7 +56,7 @@ Save as: `shahar_E.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -82,7 +82,7 @@ Save as: `shahar_F.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -108,7 +108,7 @@ Save as: `shahar_G.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 8 separate poses in 2 rows of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -132,7 +132,7 @@ Save as: `shahar_H.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -158,7 +158,7 @@ Save as: `shahar_grillslam_strip.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art animation strip in the exact style of the first two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
+16-bit HD pixel art animation strip in the exact style of the first two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body. He moves like an agile lucha libre high-flyer: light on his feet, acrobatic, dynamic.
 Pure flat #00FF00 green background. 2000x1000. Exactly 16 separate poses in 2 rows of 8, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands. No mask.
@@ -192,7 +192,7 @@ Save as: `lahav_E.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -218,7 +218,7 @@ Save as: `lahav_F.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -244,7 +244,7 @@ Save as: `lahav_G.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 8 separate poses in 2 rows of 4, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -268,7 +268,7 @@ Save as: `lahav_H.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
+16-bit HD pixel art sprite sheet in the exact style of the attached fighter sprite: same person, same face, hair, beard, clothes and colors (glasses only if he wears them in the attachment), detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, facing RIGHT, full body.
 Pure flat #00FF00 green background. 1600x1000. Exactly 10 separate poses in 2 rows of 5, evenly spaced, never touching, same scale. Only this one character: no opponent, no partner (mime any hold as if someone were there).
 No ground, no shadow, no effects, no text, no labels, no numbers, no green on the character.
 No instruments and no props: no guitar, no bass, no strap across the chest, nothing on the back. Empty hands.
@@ -295,7 +295,7 @@ Save as: `lahav_pita_vs_shahar.png`
 
 **Prompt:**
 ```
-16-bit HD pixel art animation strip in the exact style of the two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, full body.
+16-bit HD pixel art animation strip in the exact style of the two attached fighter sprites: the same two people, same faces, hair, beards, glasses, clothes and colors, detailed small crisp pixels, soft shading, dark outline. Realistic wrestling: every pose looks like a freeze-frame from a real televised pro wrestling match, with correct technique, weight and balance, real physics and natural joint angles. Realistic adult proportions (about 7 heads tall, head not oversized), real muscle and cloth folds. Solid, grounded bodies with real weight: keep each man's own build from the attachment, but wide stance, knees bent, hips low, shoulders squared, feet planted flat. In any hold the attacker's arms are clearly wrapped around the body part he holds, and the grip is readable. Serious faces: focused, strained, intense or hurt. No cartoon or comic expressions, no big grins, no rubbery or bendy limbs, no exaggerated squash and stretch. Side view, full body.
 The man from the first attachment is the ATTACKER, a strong, grounded power wrestler. The man from the second attachment is the OPPONENT.
 The other attached images are pose references only, one per phase, in order: copy body positions and technique, not the people, costumes, logos or background.
 Pure flat #00FF00 green background. 2000x500. Exactly 4 frames in one row, each frame in its own equal 500x500 cell, frames never touching.

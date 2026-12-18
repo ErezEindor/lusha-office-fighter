@@ -11,6 +11,29 @@ Split every move into its key phases and give the generator a real picture for e
 
 `shahar-prompts.md` has the first phase strip (GRILL SLAM) as a test.
 
+## Reference pack (from the 16-bit arcade wrestling clip)
+Frames cut from the clip you recorded, one picture per phase of each move. They stay on our side as pose references for the image generator: never put them in the game, and never copy their wrestlers, names, costumes or logos. Each fighter's move table has a **Reference pictures** column that says which ones to attach for each move.
+
+| Move type | Files to attach, in phase order |
+|---|---|
+| Tie-up | lockup-1, lockup-2 |
+| Front facelock, suplex set-up | facelock-piledriver-setup-1, facelock-piledriver-setup-2 |
+| Suplex | facelock-piledriver-setup-1, suplex-air, backbreaker-4-mat-contact |
+| Slam (lift and drop) | backbreaker-1-grab, backbreaker-2-lift, backbreaker-3-mid-turn, backbreaker-4-mat-contact |
+| Running power slam | running-powerslam-1, running-powerslam-2 |
+| Powerbomb, piledriver | tombstone-1-setup, tombstone-2-lift, tombstone-3-drop |
+| DDT, bulldog, neckbreaker | neckbreaker-1 to neckbreaker-4 |
+| Sleeper | sleeper |
+| Leg holds (figure-four, crab) | leg-lock |
+| Elbow, knee and leg drops | elbow-drop-pointing, flying-elbow-impact |
+| Splashes, sentons | body-splash-1, body-splash-2, sitdown-splash |
+| Top rope | top-rope-perch, flying-elbow-air, flying-elbow-impact, diving-headbutt, flying-headbutt-1, top-rope-crossbody |
+| Running crossbody, tackle | flying-crossbody, running-powerslam-1 |
+| Double team | double-team-1, double-team-2 |
+| Getting up | get-up |
+
+What the clip shows about poses, now written into every prompt: bodies look heavy and planted (wide stance, knees bent, hips low), holds are interlocked so you can read the grip, and each move has 3 or 4 clear phases rather than many in-between poses.
+
 ## Keep it realistic, not cartoonish
 Every prompt now asks for real wrestling technique, real proportions and serious faces. Two more things help a lot:
 - **Attach a real photo of the move as a second image** (for example a screenshot of a real dropkick), and add this line to the prompt: `Use the second image only as a pose reference for body position and technique; do not copy the people, costumes, logos or background.`

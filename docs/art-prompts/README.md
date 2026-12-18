@@ -42,6 +42,8 @@ Every prompt now asks for real wrestling technique, real proportions and serious
 - `shared-prompts.md`: the same prompt for every fighter. Sheets A (core moves), D (pins and kick-outs), V (reactions), C2 (entering the ring), T (asking for the tag). Do these first.
 - `<fighter>-prompts.md`: each fighter's own sheets. B (grapple and slams), E (opponent down), F (running), G (behind the opponent), H (taunts and finisher), with a table of his moves.
 
+**Start with Step 0 in `shared-prompts.md`:** a new realistic base sprite per fighter, attached to every later prompt instead of the old one.
+
 Sheet C (top rope) is already in the game for Erez, Lahav, Shahar and Yair.
 
 Rules the slicing tool depends on: flat #00FF00 background, the exact pose count and grid, poses evenly spaced and never touching, one character only, no props in match sheets. Name the result `<fighter>_<sheet>.png` (for example `lahav_A.png`).

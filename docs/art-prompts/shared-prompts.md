@@ -2,6 +2,19 @@
 Attach the fighter's reference sprite, paste the prompt and the negative prompt. One image per fighter per sheet. Order: A, D, V, C2, T.
 Sheet C (top rope) is already done for everyone.
 
+## Step 0: a new, realistic base sprite (do this first)
+Every sheet copies "the exact style of the attached fighter sprite", so if the base sprite is cartoonish, every sheet is too. Redraw each fighter's base sprite once in the realistic style, then attach that new sprite to every other prompt.
+Attach: the fighter's current sprite (for clothes and colours) and, if you have one, a photo of the person (for the face). Save as `<fighter>_base.png`.
+
+**Prompt (for ChatGPT, no separate negative prompt):**
+```
+Redraw this character as a single 16-bit HD pixel art fighting-game sprite, standing idle in a wrestling stance. Keep the same person: same face, hair, beard, glasses (only if he has them), clothes and colors as the attached images.
+Style: realistic, not cartoonish, like a detailed early-90s arcade wrestling game. Realistic adult proportions, about 7 heads tall, head NOT oversized, real muscle and cloth folds, detailed small crisp pixels, 3 to 4 shading tones per color, dark outline.
+Pose: side view, facing RIGHT, full body, solid and grounded: feet apart and planted flat, knees bent, hips low, shoulders squared, fists up at chest height, a serious, focused face.
+Pure flat #00FF00 green background, one character only, centered, about 70% of the image height. 1024x1024.
+Avoid: cartoon, chibi, big head, big eyes, big grin, comic expression, rubbery limbs, exaggerated proportions, props, instruments, text, logos, ground, shadow.
+```
+
 ## Sheet A: core moves
 Getting hit, kick, run, dropkick, stomp, getting up, block, taunt.
 Save as: `<fighter>_A.png`

@@ -11,7 +11,7 @@ Split every move into its key phases and give the generator a real picture for e
 
 `shahar-prompts.md` has the first phase strip (GRILL SLAM) as a test.
 
-**Pose guides.** `pose-guides/` has our own stick-figure phase sheets (blue attacker, red opponent), made with `tools/pose_guide.py`. Attach one as the pose reference when no real photo fits. First one: `running-power-slam.png` (HOT PLATE / STAGE CRASH).
+**Pose guides.** `pose-guides/` has our own stick-figure phase sheets (blue attacker, red opponent), made with `tools/pose_guide.py`. Attach one as the pose reference when no real photo fits. So far: `running-power-slam.png` (HOT PLATE / STAGE CRASH) and `backbreaker.png` (CUTTING BOARD). Make one with `python3 tools/pose_guide.py <move> <out.png>`.
 
 ## Reference pack (from the 16-bit arcade wrestling clip)
 Frames cut from the clip you recorded, one picture per phase of each move. They stay on our side as pose references for the image generator: never put them in the game, and never copy their wrestlers, names, costumes or logos. Each fighter's move table has a **Reference pictures** column that says which ones to attach for each move.

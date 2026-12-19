@@ -4,6 +4,7 @@ S=2  # draw scale
 CW,CH=300,300
 def F(**k):return k
 # each figure: head, neck, sh (shoulder), hip, near/far arm (elbow, hand), near/far leg (knee, foot)
+MOVES={}
 frames=[
  ("1 CATCH","~14 frames","he steps in low; one arm under the back, one under the thighs",
   F(head=(152,112),neck=(146,128),sh=(140,140),hip=(115,190),na=[(170,150),(200,140)],fa=[(165,175),(195,192)],nl=[(160,228),(150,270)],fl=[(88,228),(70,270)]),
@@ -30,6 +31,36 @@ frames=[
   F(head=(252,256),neck=(238,259),sh=(232,261),hip=(172,263),na=[(254,262),(274,256)],fa=[(244,252),(262,244)],nl=[(196,248),(214,265)],fl=[(200,254),(220,268)]),
   ['D','A']),
 ]
+MOVES['running-power-slam']=("RUNNING POWER SLAM (HOT PLATE / STAGE CRASH): pose guide",frames)
+STAND=F(head=(132,98),neck=(132,116),sh=(132,128),hip=(130,180),na=[(146,152),(150,178)],fa=[(118,152),(114,178)],nl=[(142,225),(146,270)],fl=[(118,225),(112,270)])
+KNEEL=dict(head=(142,135),neck=(140,151),sh=(140,163),hip=(140,215),nl=[(182,220),(184,270)],fl=[(126,266),(92,268)])
+FLAT=dict(head=(262,256),neck=(248,259),sh=(242,261),hip=(182,263),nl=[(160,240),(138,266)],fl=[(164,246),(142,268)])
+MOVES['backbreaker']=("BACKBREAKER (CUTTING BOARD): pose guide",[
+ ("1 GRAB","~20 frames","he scoops him: one arm behind the back, one under the thighs",
+  F(head=(150,108),neck=(146,124),sh=(142,136),hip=(122,188),na=[(170,148),(198,138)],fa=[(165,172),(195,190)],nl=[(150,228),(150,270)],fl=[(110,228),(98,270)]),
+  F(head=(180,112),neck=(186,128),sh=(190,140),hip=(205,188),na=[(162,135),(142,152)],fa=[(205,168),(212,196)],nl=[(185,232),(198,264)],fl=[(218,228),(232,270)]),
+  ['A','D','Ana']),
+ ("2 LIFT","~22 frames","he stands up tall; the opponent lies flat across his chest, face up",
+  F(head=(132,98),neck=(132,116),sh=(132,128),hip=(130,180),na=[(160,138),(186,120)],fa=[(158,162),(186,166)],nl=[(150,225),(150,270)],fl=[(115,225),(110,270)]),
+  F(head=(216,104),neck=(202,110),sh=(196,112),hip=(140,120),na=[(196,140),(206,166)],fa=[(186,138),(176,160)],nl=[(100,108),(64,120)],fl=[(104,116),(70,130)]),
+  ['A','D','Ana','Afa']),
+ ("3 DROP","~12 frames","he drops toward one knee, bringing the opponent down with him",
+  F(head=(139,118),neck=(137,136),sh=(137,148),hip=(135,200),na=[(162,158),(188,142)],fa=[(160,180),(186,184)],nl=[(175,214),(178,270)],fl=[(120,245),(90,262)]),
+  F(head=(218,148),neck=(204,152),sh=(198,154),hip=(142,160),na=[(198,182),(208,206)],fa=[(188,180),(178,202)],nl=[(102,148),(66,160)],fl=[(106,156),(72,170)]),
+  ['A','D','Ana']),
+ ("4 KNEE","damage here","his knee hits the middle of the back; the opponent bends over it",
+  F(na=[(174,182),(206,216)],fa=[(118,190),(128,208)],**KNEEL),
+  F(head=(236,246),neck=(224,236),sh=(218,230),hip=(176,212),na=[(226,252),(232,266)],fa=[(214,250),(208,264)],nl=[(140,222),(124,252)],fl=[(144,226),(130,256)]),
+  ['A','D','Ana',('impact',180,214)]),
+ ("5 RELEASE","~18 frames","he pushes him off; the opponent rolls down to the mat",
+  F(na=[(168,182),(194,196)],fa=[(150,192),(170,200)],**KNEEL),
+  F(head=(258,258),neck=(246,262),sh=(240,262),hip=(200,250),na=[(246,248),(262,240)],fa=[(238,250),(250,236)],nl=[(165,240),(140,258)],fl=[(168,246),(142,264)]),
+  ['D','A']),
+ ("6 RECOVERY","~20 frames","he stands up; the opponent lies flat, holding his back",
+  STAND,
+  F(na=[(226,268),(206,266)],fa=[(252,250),(268,244)],**FLAT),
+  ['D','A']),
+])
 COL={'A':('#2c6fd8','#9dbdf2'),'D':('#d6452b','#f2a493')}
 def fnt(sz):
     for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
@@ -70,6 +101,12 @@ def sheet(title,frames,out):
             elif t=='impact':
                 for a,b in [((180,276),(170,292)),((205,276),(205,294)),((230,276),(240,292)),((150,274),(134,286)),((260,274),(276,286))]:
                     d2.line([(a[0]*S,a[1]*S),(b[0]*S,b[1]*S)],fill='#f0a000',width=3*S)
+            elif isinstance(t,tuple):
+                import math
+                cx,cy=t[1],t[2]
+                for ang in (200,240,290,330):
+                    c,sn=math.cos(math.radians(ang)),math.sin(math.radians(ang))
+                    d2.line([((cx+c*26)*S,(cy+sn*26)*S),((cx+c*42)*S,(cy+sn*42)*S)],fill='#f0a000',width=3*S)
         im.paste(im2,(ox*S,oy*S),im2)
         d.text(((ox+8)*S,(oy+6)*S),nm,fill='#111',font=fnt(14*S))
         d.text(((ox+8)*S,(oy+24)*S),tm,fill='#777',font=fnt(10*S))
@@ -81,4 +118,5 @@ def sheet(title,frames,out):
         d.text(((ox+8)*S,y*S),line.strip(),fill='#222',font=fnt(10*S))
     im=im.resize((W*S//2*1,H*S//2*1),Image.LANCZOS) if S>2 else im
     im.save(out);print(out,im.size)
-sheet("RUNNING POWER SLAM (HOT PLATE / STAGE CRASH): pose guide",frames,sys.argv[1])
+# usage: python3 tools/pose_guide.py <move> <out.png>   moves: running-power-slam, backbreaker
+t,fr=MOVES[sys.argv[1]];sheet(t,fr,sys.argv[2])

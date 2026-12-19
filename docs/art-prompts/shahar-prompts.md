@@ -52,7 +52,7 @@ Bottom row, left to right:
 Frame names (for cutting, in order): `lockup,lockwin,locklose,facelock,gr1a,gr1b,gr2a,gr2b,gr3a,gr3b,gr4a,gr4b`
 
 ## Sheet B5: CUTTING BOARD (3 poses, new)
-His heavy move once the opponent is weak (FWD+grab). Attach his sprite and the reference pictures backbreaker-1-grab, backbreaker-2-lift, backbreaker-3-mid-turn, backbreaker-4-mat-contact, in that order, with the line below about pose references.
+His heavy move once the opponent is weak (FWD+grab). Attach his sprite and the reference pictures backbreaker-1-grab, backbreaker-2-lift, backbreaker-3-mid-turn, backbreaker-4-mat-contact, in that order, with the line below about pose references. No good photo? Attach `pose-guides/backbreaker.png` instead (phases 1, 2 and 4 are the three poses).
 Save as: `shahar_B5.png`. Frame names: `gr5a,gr5b,gr5c`
 
 **Prompt:**
